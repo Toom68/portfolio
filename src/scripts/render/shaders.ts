@@ -106,19 +106,19 @@ float objLock(vec3 q) {
 
 // 4: a keyboard playing a pattern
 float objKeys(vec3 q) {
-  q.yz *= rot(0.55);
+  q.yz *= rot(0.85);
   float d = 1e5;
   for (int i = 0; i < 10 + uZero; i++) {
     float fi = float(i);
     float x = (fi - 4.5) * 0.23;
     float press = smoothstep(0.75, 1.0, sin(uTime * 3.0 - fi * 0.9)) * 0.045;
-    d = min(d, sdRBox(q - vec3(x, -press, 0.0), vec3(0.105, 0.06, 0.55), 0.015));
+    d = min(d, sdRBox(q - vec3(x, -press, 0.0), vec3(0.088, 0.07, 0.55), 0.015));
   }
   for (int i = 0; i < 9 + uZero; i++) {
     float fi = float(i);
     if (i == 2 || i == 6) continue;
     float x = (fi - 4.0) * 0.23;
-    d = min(d, sdRBox(q - vec3(x, 0.1, -0.2), vec3(0.06, 0.06, 0.34), 0.012));
+    d = min(d, sdRBox(q - vec3(x, 0.14, -0.2), vec3(0.055, 0.08, 0.34), 0.012));
   }
   return d;
 }
