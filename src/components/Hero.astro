@@ -1,7 +1,7 @@
 ---
 ---
 
-<section class="hero" id="top" aria-labelledby="hero-title">
+<section class="hero" id="top" aria-labelledby="hero-title" data-hue-section="hero">
   <div
     class="orca"
     data-art="orca"
@@ -13,7 +13,7 @@
 
   <div class="wrap inner">
     <p class="meta">15, Brisbane. Looking for an internship at an AI company.</p>
-    <h1 class="name display" id="hero-title" data-art="type" data-src="hero">Thomas <span class="br"></span>Maynard</h1>
+    <h1 class="name display" id="hero-title" data-art="type" data-src="hero" data-hue="hero">Thomas <span class="br"></span>Maynard</h1>
     <div class="foot">
       <p class="dek">
         I build software with AI coding agents. Devin, Claude Code and Codex write most of the code. I decide what to build, run them in parallel in Orca, and check what they hand back before it ships.
@@ -36,17 +36,17 @@
   }
   .orca {
     position: absolute;
-    width: 112vw;
-    left: -4vw;
+    width: 100vw;
+    left: 0;
     top: calc(var(--header-h) + 9svh);
-    aspect-ratio: 2.5;
+    aspect-ratio: 1000 / 420;
   }
   .inner {
     flex: 1;
     display: flex;
     flex-direction: column;
     padding-top: calc(var(--header-h) + 8px);
-    padding-bottom: clamp(40px, 6svh, 64px);
+    padding-bottom: clamp(48px, 7svh, 72px);
   }
   .meta {
     font-size: var(--fs-sm);
@@ -76,7 +76,7 @@
     .name { padding-top: 0; }
   }
   @media (min-width: 1080px) {
-    .orca { width: min(64vw, 1150px); right: 1vw; top: calc(var(--header-h) + 4svh); }
+    .orca { width: min(70vw, 1250px); right: 2.5vw; top: calc(var(--header-h) + 1svh); }
     .inner {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));

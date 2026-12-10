@@ -16,11 +16,11 @@ interface Props {
 const { id, title, deck, art, src, artLabel, meta, links } = Astro.props;
 ---
 
-<article class="case" id={id} aria-labelledby={`${id}-title`}>
+<article class="case" id={id} aria-labelledby={`${id}-title`} data-hue-section={src} data-hue={src}>
   <header class="stage">
     <div class="art" data-art={art} data-src={src} style={`--fallback: url(/art/${art}.webp)`} role="img" aria-label={artLabel}></div>
     <div class="wrap heading">
-      <h3 class="title display" id={`${id}-title`}>{title}</h3>
+      <h3 class="title display" id={`${id}-title`} data-art="type" data-src={src} data-hue={src}>{title}</h3>
       <p class="deck">{deck}</p>
     </div>
   </header>
@@ -95,7 +95,7 @@ const { id, title, deck, art, src, artLabel, meta, links } = Astro.props;
   .text, .aside, .figure { grid-column: 1 / -1; }
   .meta { display: grid; gap: 14px; }
   .row { display: grid; gap: 2px; }
-  .row dt { font-size: var(--fs-sm); color: var(--text-2); }
+  .row dt { font-size: var(--fs-sm); color: var(--hue, var(--text-2)); }
   .row dd { font-size: var(--fs-sm); line-height: 1.45; }
   .links { margin-top: 22px; display: grid; gap: 4px; font-size: var(--fs-sm); }
   .links a { display: inline-block; padding-block: 10px; }

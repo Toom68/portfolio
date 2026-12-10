@@ -1,10 +1,52 @@
-import { VERT, CELL_FRAG, GLYPH_FRAG } from './shaders';
-import { orcaMask, typeMask, glyphAtlas, ORCA_W, ORCA_H } from './masks';
+// The art controller: reads the page (art boxes, scroll, pointer, section hues), builds the glyph and
+// headline atlases, and hands each frame to the renderer. The renderer lives in a worker when the
+// browser supports OffscreenCanvas, so WebGL setup never blocks the main thread.
+import { typeAtlas, glyphAtlas } from './masks';
+import { createRenderer, SOURCES, MAX, type Frame, type Size } from './renderer';
 
-const SOURCES = ['hero', 'council', 'skills', 'jobhire', 'cadence', 'sentinel'] as const;
 const KINDS: Record<string, number> = { orca: 0, type: 1, council: 3, pod: 4, gate: 5, wave: 6, river: 7 };
-const MAX = 6;
 const STILL_TIME = 14.0;
+
+type RGB = [number, number, number];
+const C: Record<string, RGB> = {
+  amber: [1, 0.7, 0.36], pink: [1, 0.43, 0.69], violet: [0.6, 0.48, 1], cyan: [0.36, 0.86, 1],
+  blue: [0.45, 0.6, 1], white: [1, 0.97, 0.93],
+};
+// Each section has one dominant hue taken from its object: [field, letters from, letters to]
+const HUES: Record<string, [RGB, RGB, RGB]> = {
+  hero: [C.violet, C.white, C.amber],
+  council: [C.pink, C.amber, C.pink],
+  skills: [C.cyan, C.cyan, C.white],
+  jobhire: [C.amber, C.amber, C.white],
+  cadence: [C.violet, C.violet, C.pink],
+  sentinel: [C.blue, C.cyan, C.amber],
+  lab: [C.amber, C.amber, C.pink],
+  quiet: [C.violet, C.violet, C.cyan],
+  contact: [C.pink, C.pink, C.amber],
+};
+
+// Sentinel transit lines (box space, x scaled by the box aspect in the shader); keep in step with lineP() in shaders.ts
+const LINES = [
+  [[0.03, 0.22], [0.34, 0.22], [0.52, 0.42], [0.97, 0.42]],
+  [[0.1, 0.92], [0.28, 0.92], [0.44, 0.74], [0.44, 0.06]],
+  [[0.2, 0.04], [0.2, 0.3], [0.38, 0.5], [0.97, 0.5]],
+  [[0.62, 0.96], [0.62, 0.72], [0.76, 0.58], [0.76, 0.05]],
+  [[0.03, 0.66], [0.3, 0.66], [0.5, 0.86], [0.97, 0.86]],
+];
+function vehicles(out: Float32Array, t: number, aspect: number) {
+  LINES.forEach((pts, l) => {
+    const seg = pts.slice(1).map((b, k) => Math.hypot((b[0] - pts[k][0]) * aspect, b[1] - pts[k][1]));
+    const total = seg.reduce((a, b) => a + b, 0);
+    for (let j = 0; j < 3; j++) {
+      let u = ((((t * (0.025 + 0.006 * l) + j / 3 + l * 0.21) % 1) + 1) % 1) * total;
+      let k = 0;
+      while (k < 2 && u > seg[k]) { u -= seg[k]; k++; }
+      const f = Math.min(1, u / seg[k]);
+      const a = pts[k], b = pts[k + 1];
+      out.set([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, l % 2, 0], (l * 3 + j) * 4);
+    }
+  });
+}
 
 interface Anchor {
   el: HTMLElement;
@@ -12,6 +54,8 @@ interface Anchor {
   src: number;
   typeSlot: number;
   igniteAt: number;
+  hue: [RGB, RGB, RGB];
+  fill: number;
 }
 
 export interface ArtOptions {
@@ -19,121 +63,91 @@ export interface ArtOptions {
   moving: () => boolean;
 }
 
-// Compile without blocking: with KHR_parallel_shader_compile the driver works on another thread
-// and we poll for completion, so the page stays responsive while D3D/Metal translate the shaders.
-async function program(gl: WebGL2RenderingContext, frag: string) {
-  const ext = gl.getExtension('KHR_parallel_shader_compile');
-  const shader = (type: number, src: string) => {
-    const s = gl.createShader(type)!;
-    gl.shaderSource(s, src);
-    gl.compileShader(s);
-    return s;
-  };
-  const vs = shader(gl.VERTEX_SHADER, VERT);
-  const fs = shader(gl.FRAGMENT_SHADER, frag);
-  const p = gl.createProgram()!;
-  gl.attachShader(p, vs);
-  gl.attachShader(p, fs);
-  gl.bindAttribLocation(p, 0, 'aPos');
-  gl.linkProgram(p);
-  if (ext) {
-    while (!gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 40));
-  }
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-    throw new Error(gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs) || gl.getProgramInfoLog(p) || 'link');
-  }
-  const loc = new Map<string, WebGLUniformLocation | null>();
-  return { p, u: (n: string) => (loc.has(n) ? loc.get(n)! : (loc.set(n, gl.getUniformLocation(p, n)), loc.get(n)!)) };
+interface Backend {
+  resize(s: Size): void;
+  setType(c: HTMLCanvasElement): void;
+  render(f: Frame): void;
 }
 
-function texture(gl: WebGL2RenderingContext, opts: { mip?: boolean; nearest?: boolean } = {}) {
-  const t = gl.createTexture()!;
-  gl.bindTexture(gl.TEXTURE_2D, t);
-  const min = opts.nearest ? gl.NEAREST : opts.mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR;
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, min);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, opts.nearest ? gl.NEAREST : gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  return t;
+const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 400));
+
+function sizeNow(): Size {
+  const mobile = window.innerWidth < 720;
+  return { W: window.innerWidth, H: window.innerHeight, dpr: Math.min(window.devicePixelRatio || 1, 1.5), cell: mobile ? [7, 11.5] : [8.5, 14] };
+}
+
+async function workerBackend(canvas: HTMLCanvasElement, glyphs: HTMLCanvasElement, onDrawn: () => void): Promise<Backend> {
+  const offscreen = canvas.transferControlToOffscreen();
+  const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+  const bitmap = await createImageBitmap(glyphs);
+  await new Promise<void>((resolve, reject) => {
+    worker.onmessage = (e) => {
+      if (e.data.type === 'ready') resolve();
+      else if (e.data.type === 'error') reject(new Error(e.data.message));
+      else if (e.data.type === 'drawn') onDrawn();
+    };
+    worker.onerror = (e) => reject(new Error(e.message));
+    worker.postMessage({ type: 'init', canvas: offscreen, glyphs: bitmap, origin: location.origin, size: sizeNow() }, [offscreen, bitmap]);
+  });
+  return {
+    resize: (size) => worker.postMessage({ type: 'resize', size }),
+    setType: (c) => { createImageBitmap(c).then((img) => worker.postMessage({ type: 'typeAtlas', img }, [img])); },
+    render: (frame) => worker.postMessage({ type: 'frame', frame }),
+  };
+}
+
+async function directBackend(canvas: HTMLCanvasElement, glyphs: HTMLCanvasElement, onDrawn: () => void): Promise<Backend> {
+  const r = await createRenderer(canvas, glyphs, location.origin);
+  let drawn = false;
+  return {
+    resize: (s) => r.resize(s),
+    setType: (c) => r.setType(c),
+    render: (f) => { r.render(f); if (!drawn) { drawn = true; onDrawn(); } },
+  };
 }
 
 export async function startArt({ canvas, moving }: ArtOptions) {
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
-  if (!gl) throw new Error('no webgl2');
-  // A software rasteriser can't hold 60fps on a full-screen field; the stills look the same at rest.
-  const info = gl.getExtension('WEBGL_debug_renderer_info');
-  const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
-  if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer)) {
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    throw new Error(`software renderer: ${renderer}`);
-  }
-
-  const [cellProg, glyphProg] = await Promise.all([program(gl, CELL_FRAG), program(gl, GLYPH_FRAG)]);
-
-  const vbo = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-
   await document.fonts.load('500 50px "Code"');
-  const atlasTex = texture(gl, { mip: true });
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, glyphAtlas('"Code", monospace'));
-  gl.generateMipmap(gl.TEXTURE_2D);
-
-  const texts = await Promise.all(SOURCES.map((s) => fetch(`/code/${s}.txt`).then((r) => r.text())));
-  const codeData = new Uint8Array(128 * 128 * SOURCES.length);
-  texts.forEach((t, si) => {
-    for (let i = 0; i < 128 * 128; i++) {
-      const c = t.charCodeAt(i % t.length) - 32;
-      codeData[si * 128 * 128 + i] = c >= 0 && c < 95 ? c : 0;
-    }
-  });
-  const codeTex = texture(gl, { nearest: true });
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 128, 128 * SOURCES.length, 0, gl.RED, gl.UNSIGNED_BYTE, codeData);
-
-  const orcaTex = texture(gl);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ORCA_W, ORCA_H, 0, gl.RGBA, gl.UNSIGNED_BYTE, orcaMask());
-
-  const typeTex = [texture(gl, { mip: true }), texture(gl, { mip: true })];
-  const cellTex = texture(gl, { mip: true });
-  const fbo = gl.createFramebuffer();
+  const glyphs = glyphAtlas('"Code", monospace');
+  const onDrawn = () => document.documentElement.classList.add('art-ready');
+  const backend = 'transferControlToOffscreen' in canvas
+    ? await workerBackend(canvas, glyphs, onDrawn)
+    : await directBackend(canvas, glyphs, onDrawn);
 
   const anchors: Anchor[] = [];
   let typeCount = 0;
   document.querySelectorAll<HTMLElement>('[data-art]').forEach((el) => {
     const kindName = el.dataset.art!;
-    const kind = kindName === 'type' ? 1 + Math.min(typeCount, 1) : KINDS[kindName];
     const typeSlot = kindName === 'type' ? typeCount++ : -1;
-    anchors.push({ el, kind, typeSlot, src: Math.max(0, SOURCES.indexOf((el.dataset.src ?? 'hero') as (typeof SOURCES)[number])), igniteAt: -1 });
+    const hue = HUES[el.dataset.hue ?? el.dataset.src ?? 'hero'] ?? HUES.hero;
+    anchors.push({ el, kind: KINDS[kindName], typeSlot, hue, fill: 0, src: Math.max(0, SOURCES.indexOf((el.dataset.src ?? 'hero') as (typeof SOURCES)[number])), igniteAt: -1 });
   });
+  const typeAnchors = anchors.filter((a) => a.typeSlot >= 0);
+  let typeUVs: number[][] = [];
 
-  const drawTypes = () => {
-    for (const a of anchors) {
-      if (a.typeSlot < 0) continue;
-      gl.bindTexture(gl.TEXTURE_2D, typeTex[a.typeSlot]);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, typeMask(a.el));
-      gl.generateMipmap(gl.TEXTURE_2D);
+  // near is the headlines within reach of the screen; the rest are packed in when the browser is idle
+  const drawTypes = (all = true) => {
+    const reach = window.innerHeight * 1.6;
+    const list = all ? typeAnchors : typeAnchors.filter((a) => { const r = a.el.getBoundingClientRect(); return r.bottom > -reach && r.top < reach; });
+    const atlas = typeAtlas(list.map((a) => a.el));
+    typeUVs = typeAnchors.map((a) => atlas.uvs[list.indexOf(a)] ?? [0, 0, 0, 0]);
+    backend.setType(atlas.canvas);
+    // small headings get more solid fill so they stay readable; big ones show more of the code
+    for (const a of list) {
+      const px = parseFloat(getComputedStyle(a.el).fontSize) || 80;
+      a.fill = 0.5 - 0.36 * Math.min(1, Math.max(0, (px - 40) / 120));
     }
   };
 
-  let W = 0, H = 0, dpr = 1, cellCss = [8.5, 14], grid = [1, 1];
+  const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-hue-section]'));
+  const field = new Float32Array(C.violet);
+
+  let size = sizeNow();
   const resize = () => {
-    const mobile = window.innerWidth < 720;
-    dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 1.5);
-    cellCss = mobile ? [7, 11.5] : [8.5, 14];
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    grid = [Math.ceil(W / cellCss[0]), Math.ceil(H / cellCss[1])];
-    gl.bindTexture(gl.TEXTURE_2D, cellTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, grid[0], grid[1], 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, cellTex, 0);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    drawTypes();
+    size = sizeNow();
+    backend.resize(size);
+    drawTypes(false);
+    idle(() => drawTypes(true));
   };
   resize();
 
@@ -154,79 +168,46 @@ export async function startArt({ canvas, moving }: ArtOptions) {
   }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { mouse.tx = -1e4; mouse.ty = -1e4; mouse.x = -1e4; mouse.y = -1e4; });
 
-  const rects = new Float32Array(MAX * 4);
-  const kinds = new Int32Array(MAX);
-  const srcs = new Int32Array(MAX);
-  const ignites = new Float32Array(MAX);
   const start = performance.now();
   let frameCount = 0;
 
   const render = (now: number) => {
     const live = moving();
     const t = live ? (now - start) / 1000 + STILL_TIME * 0.3 : STILL_TIME;
-    let n = 0;
+    const f: Frame = {
+      t, live, n: 0,
+      rects: new Float32Array(MAX * 4), kinds: new Int32Array(MAX), srcs: new Int32Array(MAX), ignites: new Float32Array(MAX),
+      uvs: new Float32Array(MAX * 4), tintA: new Float32Array(MAX * 3), tintB: new Float32Array(MAX * 3), fills: new Float32Array(MAX),
+      veh: new Float32Array(15 * 4), field, mouse: [0, 0], scroll: Math.floor(window.scrollY / size.cell[1]),
+    };
     for (const a of anchors) {
-      if (n >= MAX) break;
+      if (f.n >= MAX) break;
       const r = a.el.getBoundingClientRect();
-      if (r.bottom < -120 || r.top > H + 120 || r.width === 0) continue;
-      rects.set([r.left, r.top, r.width, r.height], n * 4);
-      kinds[n] = a.kind;
-      srcs[n] = a.src;
+      if (r.bottom < -120 || r.top > size.H + 120 || r.width === 0) continue;
+      const n = f.n;
+      f.rects.set([r.left, r.top, r.width, r.height], n * 4);
+      f.kinds[n] = a.kind;
+      f.srcs[n] = a.src;
       const ig = !live ? 1 : a.igniteAt < 0 ? 0 : Math.min(1, (now - a.igniteAt) / 1700);
-      ignites[n] = 1 - Math.pow(1 - ig, 3);
-      n++;
+      f.ignites[n] = 1 - Math.pow(1 - ig, 3);
+      f.uvs.set(a.typeSlot >= 0 ? typeUVs[a.typeSlot] ?? [0, 0, 0, 0] : [0, 0, 0, 0], n * 4);
+      f.tintA.set(a.hue[1], n * 3);
+      f.tintB.set(a.hue[2], n * 3);
+      f.fills[n] = a.fill;
+      if (a.kind === 7) vehicles(f.veh, t, r.width / r.height);
+      f.n++;
     }
+    // the field takes the hue of the section in the middle of the screen
+    const mid = size.H * 0.5;
+    const sec = sections.find((el) => { const r = el.getBoundingClientRect(); return r.top <= mid && r.bottom > mid; });
+    const target = (sec && HUES[sec.dataset.hueSection!]?.[0]) || C.violet;
+    for (let k = 0; k < 3; k++) field[k] += (target[k] - field[k]) * (live ? 0.04 : 1);
     mouse.x += (mouse.tx - mouse.x) * 0.12;
     mouse.y += (mouse.ty - mouse.y) * 0.12;
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-    gl.viewport(0, 0, grid[0], grid[1]);
-    gl.useProgram(cellProg.p);
-    gl.uniform2f(cellProg.u('uGrid'), grid[0], grid[1]);
-    gl.uniform2f(cellProg.u('uCellPx'), cellCss[0], cellCss[1]);
-    gl.uniform2f(cellProg.u('uView'), W, H);
-    gl.uniform1f(cellProg.u('uTime'), t);
-    gl.uniform2f(cellProg.u('uMouse'), mouse.x, mouse.y);
-    gl.uniform1i(cellProg.u('uCount'), n);
-    gl.uniform4fv(cellProg.u('uRect'), rects);
-    gl.uniform1iv(cellProg.u('uKind'), kinds);
-    gl.uniform1fv(cellProg.u('uIgnite'), ignites);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, orcaTex);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, typeTex[0]);
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, typeTex[1]);
-    gl.uniform1i(cellProg.u('uOrca'), 0);
-    gl.uniform1i(cellProg.u('uType0'), 1);
-    gl.uniform1i(cellProg.u('uType1'), 2);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-
-    gl.bindTexture(gl.TEXTURE_2D, cellTex);
-    gl.generateMipmap(gl.TEXTURE_2D);
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.useProgram(glyphProg.p);
-    gl.uniform2f(glyphProg.u('uRes'), canvas.width, canvas.height);
-    gl.uniform2f(glyphProg.u('uGrid'), grid[0], grid[1]);
-    gl.uniform2f(glyphProg.u('uCellDev'), cellCss[0] * dpr, cellCss[1] * dpr);
-    gl.uniform1f(glyphProg.u('uTime'), live ? t : 0);
-    gl.uniform1f(glyphProg.u('uDpr'), dpr);
-    gl.uniform1i(glyphProg.u('uCount'), n);
-    gl.uniform4fv(glyphProg.u('uRect'), rects);
-    gl.uniform1iv(glyphProg.u('uSrc'), srcs);
-    gl.uniform1iv(glyphProg.u('uKind'), kinds);
-    gl.uniform1f(glyphProg.u('uScroll'), Math.floor(window.scrollY / cellCss[1]));
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, cellTex);
-    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, atlasTex);
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, codeTex);
-    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, typeTex[0]);
-    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, typeTex[1]);
-    gl.uniform1i(glyphProg.u('uCells'), 0);
-    gl.uniform1i(glyphProg.u('uAtlas'), 1);
-    gl.uniform1i(glyphProg.u('uCode'), 2);
-    gl.uniform1i(glyphProg.u('uType0'), 3);
-    gl.uniform1i(glyphProg.u('uType1'), 4);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (frameCount++ === 0) document.documentElement.classList.add('art-ready');
+    f.mouse = [mouse.x, mouse.y];
+    f.field = new Float32Array(field);
+    backend.render(f);
+    frameCount++;
   };
 
   let raf = 0;
@@ -250,7 +231,7 @@ export async function startArt({ canvas, moving }: ArtOptions) {
   });
   window.addEventListener('scroll', () => { if (!moving()) requestFrame(); }, { passive: true });
   document.addEventListener('visibilitychange', play);
-  document.fonts.ready.then(() => { drawTypes(); requestFrame(); });
+  document.fonts.ready.then(() => idle(() => { drawTypes(true); requestFrame(); }));
 
   play();
   return { play, frames: () => frameCount };

@@ -37,60 +37,68 @@ uniform vec2 uView;
 uniform float uTime;
 uniform vec2 uMouse;
 uniform int uCount;
-uniform vec4 uRect[6];
-uniform int uKind[6];
-uniform float uIgnite[6];
+uniform vec4 uRect[8];
+uniform int uKind[8];
+uniform float uIgnite[8];
+uniform vec4 uTypeUV[8];
+uniform vec3 uTintA[8];
+uniform vec3 uTintB[8];
+uniform vec3 uField;
+uniform vec4 uVeh[15];
 uniform sampler2D uOrca;
-uniform sampler2D uType0;
-uniform sampler2D uType1;
+uniform sampler2D uType;
 out vec4 outC;
 
 const float TAU = 6.2831853;
-
-vec4 orcaAt(vec2 m, float t, float sharpTail, vec3 warm, vec3 cool) {
-  // m in mask space (0..1), returns light rgb and focus
-  if (m.x < 0.0 || m.x > 1.0 || m.y < 0.0 || m.y > 1.0) return vec4(0.0);
-  float tail = smoothstep(0.45, 1.0, m.x);
-  float d = sin(m.x * 5.0 - t * 1.7) * 0.05 * tail * tail;
-  vec2 s = vec2(m.x, m.y - d);
-  vec4 M = texture(uOrca, s);
-  float body = smoothstep(0.3, 0.7, M.r);
-  if (body < 0.002) return vec4(0.0);
-  float e = 0.006;
-  float bx = texture(uOrca, s + vec2(e, 0)).b - texture(uOrca, s - vec2(e, 0)).b;
-  float by = texture(uOrca, s + vec2(0, e)).b - texture(uOrca, s - vec2(0, e)).b;
-  vec3 n = normalize(vec3(-bx * 9.0, -by * 9.0, 1.0));
-  vec3 L = normalize(vec3(cos(t * 0.23) * 0.8, -0.65, 0.75));
-  float diff = max(dot(n, L), 0.0);
-  float h = M.b;
-  float rim = smoothstep(0.6, 0.08, h);
-  float core = pow(h, 3.0);
-  float patchW = M.g;
-  // dark body lit from inside by spectral light; the white patches burn bright, so it reads as an orca
-  float I = body * (0.1 + 0.2 * diff + 0.42 * rim + 0.22 * core) * (1.0 - patchW) + patchW * body * 1.5;
-  float wander = fbm(s * 3.0 + t * 0.05);
-  vec3 c = mix(cool, warm, smoothstep(0.25, 0.85, h + (wander - 0.5) * 0.5));
-  c = mix(c, vec3(1.0, 0.43, 0.69), smoothstep(0.72, 0.95, wander) * rim * 0.6);
-  c = mix(c, vec3(1.0, 0.98, 0.95), clamp(patchW * 0.95, 0.0, 1.0));
-  float focus = 1.0 - 0.75 * smoothstep(0.7, 0.99, s.x) * sharpTail;
-  return vec4(c * I, clamp(focus, 0.0, 1.0));
-}
-
 const vec3 AMBER = vec3(1.0, 0.70, 0.36);
 const vec3 PINK = vec3(1.0, 0.43, 0.69);
 const vec3 VIOLET = vec3(0.60, 0.48, 1.0);
 const vec3 CYAN = vec3(0.36, 0.86, 1.0);
 const vec3 WHITE = vec3(1.0, 0.97, 0.93);
 
-vec4 kindOrca(vec2 q, float t) { return orcaAt(q, t, 1.0, AMBER, VIOLET); }
+// The orca: markings built from brightness (white patches burn, black body glows faintly),
+// volume from the blurred mask as a height field, spectral light drifting through the body,
+// and focus that falls off toward the rim and the tail.
+vec4 orcaAt(vec2 m, float t, float sharpTail, float spectralAmt, vec3 tint) {
+  if (m.x < 0.0 || m.x > 1.0 || m.y < 0.0 || m.y > 1.0) return vec4(0.0);
+  float tail = smoothstep(0.42, 1.0, m.x);
+  float d = sin(m.x * 5.0 - t * 1.6) * 0.055 * tail * tail + sin(t * 0.6) * 0.008;
+  vec2 s = vec2(m.x, m.y - d);
+  vec4 M = texture(uOrca, s);
+  float body = smoothstep(0.3, 0.7, M.r);
+  if (body < 0.002 && M.b < 0.02) return vec4(0.0);
+  float e = 0.006;
+  float bx = texture(uOrca, s + vec2(e, 0)).b - texture(uOrca, s - vec2(e, 0)).b;
+  float by = texture(uOrca, s + vec2(0, e * 2.38)).b - texture(uOrca, s - vec2(0, e * 2.38)).b;
+  vec3 n = normalize(vec3(-bx * 7.0, -by * 7.0, 1.0));
+  vec3 L1 = normalize(vec3(cos(t * 0.21) * 0.9, -0.75, 0.6));
+  vec3 L2 = normalize(vec3(-0.85, 0.45 + 0.3 * sin(t * 0.17), 0.5));
+  float d1 = max(dot(n, L1), 0.0);
+  float d2 = max(dot(n, L2), 0.0);
+  float h = M.b;
+  float rim = smoothstep(0.55, 0.06, h) * body;
+  float core = h * h;
+  float white = M.g;
+  float band = s.x * 1.15 + s.y * 0.55 + (vnoise(s * 2.6 + t * 0.04) * 0.6 + vnoise(s * 5.3 - t * 0.03) * 0.3) * 0.85 + t * 0.022;
+  vec3 spec = mix(tint, spectral(band), spectralAmt);
+  vec3 spec2 = mix(tint, spectral(band + 0.45), spectralAmt);
+  vec3 dark = spec * (0.14 + 0.3 * core) + AMBER * d1 * 0.16 * spectralAmt + CYAN * d2 * 0.12 + spec2 * rim * 0.42;
+  vec3 bright = mix(WHITE, spec, 0.14) * (1.5 + 0.45 * d1);
+  vec3 col = mix(dark, bright, white) * body;
+  // a faint inner glow just outside the silhouette, so the light seems to spill out of the figure
+  col += spec * smoothstep(0.02, 0.25, h) * (1.0 - body) * 0.08;
+  float focus = smoothstep(0.0, 0.22, h) * (1.0 - 0.6 * smoothstep(0.74, 1.0, s.x) * sharpTail);
+  focus = max(focus, white * 0.85);
+  return vec4(col, clamp(focus, 0.0, 1.0));
+}
 
-vec4 kindType(vec2 q, float t, int slot) {
-  float v = slot == 0 ? texture(uType0, q).r : texture(uType1, q).r;
+vec4 kindOrca(vec2 q, float t) { return orcaAt(q, t, 1.0, 1.0, AMBER); }
+
+// Headline letters are drawn crisp in the glyph pass; here they only feed a soft aura in their colour.
+vec4 kindType(vec2 q, float t, vec4 uv, vec3 ta, vec3 tb) {
+  float v = textureLod(uType, mix(uv.xy, uv.zw, clamp(q, 0.0, 1.0)), 1.5).r;
   if (v < 0.02) return vec4(0.0);
-  float flick = 0.85 + 0.25 * vnoise(q * 40.0 + t * 1.3);
-  vec3 c = mix(vec3(1.0, 0.98, 0.95), spectral(q.x * 0.7 + q.y * 0.3 + t * 0.03), 0.38);
-  // the letters themselves are drawn crisp in the glyph pass; here they only feed a soft aura
-  return vec4(c * v * flick * 0.3, 0.0);
+  return vec4(mix(ta, tb, q.x) * v * 0.3, 0.0);
 }
 
 vec4 kindPod(vec2 q, float t, float aspect) {
@@ -105,7 +113,7 @@ vec4 kindPod(vec2 q, float t, float aspect) {
     float x = mod(fk * 0.29 * span - t * speed, span) - size * 2.5 * 0.6;
     float y = 0.06 + 0.5 * fract(fk * 0.37 + 0.1);
     vec2 m = (p - vec2(x, y)) / vec2(size * 2.5, size);
-    vec4 o = orcaAt(m, t + fk * 1.3, 0.4, CYAN, VIOLET);
+    vec4 o = orcaAt(m, t + fk * 1.3, 0.4, 0.25, CYAN);
     float depth = smoothstep(0.28, 0.42, size);
     o.a *= mix(0.25, 1.0, depth);
     o.rgb *= mix(0.6, 1.0, depth);
@@ -232,29 +240,20 @@ vec4 kindRiver(vec2 q, float t, float aspect) {
   float lines = 0.0, veh = 0.0;
   vec3 vehC = vec3(0.0);
   for (int l = 0; l < 5; l++) {
-    float total = 0.0;
-    float lens[3];
     for (int k = 0; k < 3; k++) {
       vec2 a = lineP(l, k) * vec2(aspect, 1.0), b = lineP(l, k + 1) * vec2(aspect, 1.0);
-      lens[k] = length(b - a); total += lens[k];
       float s;
       float d = segDist(p, a, b, s);
       lines += exp(-d * d / 0.00014);
     }
-    for (int j = 0; j < 3; j++) {
-      float u = fract(t * (0.025 + 0.006 * float(l)) + float(j) / 3.0 + float(l) * 0.21) * total;
-      vec2 vp = lineP(l, 0) * vec2(aspect, 1.0);
-      float acc = 0.0;
-      for (int k = 0; k < 3; k++) {
-        vec2 a = lineP(l, k) * vec2(aspect, 1.0), b = lineP(l, k + 1) * vec2(aspect, 1.0);
-        if (u >= acc && u <= acc + lens[k]) vp = mix(a, b, (u - acc) / lens[k]);
-        acc += lens[k];
-      }
-      float dv = length(p - vp);
-      float v = exp(-dv * dv / 0.0005);
-      veh += v;
-      vehC += mix(AMBER, PINK, float(l % 2)) * v;
-    }
+  }
+  // vehicle positions along the lines are worked out on the CPU (uVeh: x, y in box space, colour)
+  for (int j = 0; j < 15; j++) {
+    vec2 vp = uVeh[j].xy * vec2(aspect, 1.0);
+    float dv = length(p - vp);
+    float v = exp(-dv * dv / 0.0005);
+    veh += v;
+    vehC += mix(AMBER, PINK, uVeh[j].z) * v;
   }
   col += vec3(0.85, 0.88, 1.0) * min(lines, 1.0) * 0.3 + vehC * 1.5;
   float focus = mix(focusW, 1.0, clamp(lines + veh, 0.0, 1.0));
@@ -270,13 +269,13 @@ void main() {
   float shafts = smoothstep(0.42, 0.95, n);
   vec2 vq = p / uView - 0.5;
   float vign = smoothstep(1.0, 0.15, length(vq * vec2(1.0, 1.3)));
-  vec3 farC = mix(VIOLET, CYAN, smoothstep(0.3, 0.8, fbm(p * 0.0011 - t * 0.01)));
-  vec3 col = farC * (0.03 + 0.13 * shafts) * vign;
+  vec3 farC = mix(uField, mix(uField, VIOLET, 0.55), smoothstep(0.3, 0.8, fbm(p * 0.0011 - t * 0.01)));
+  vec3 col = farC * (0.03 + 0.12 * shafts) * vign;
   float wI = dot(col, vec3(0.333));
   float fSum = wI * 0.2;
   float iSum = wI;
 
-  for (int i = 0; i < 6; i++) {
+  for (int i = 0; i < 8; i++) {
     if (i >= uCount) break;
     vec4 r = uRect[i];
     vec2 q = (p - r.xy) / r.zw;
@@ -285,23 +284,17 @@ void main() {
     int k = uKind[i];
     vec4 o;
     if (k == 0) o = kindOrca(q, t);
-    else if (k == 1 || k == 2) {
-      // dilate by half a cell so cells on a letter's edge are lit and the crisp contour is filled
-      vec2 hc = 0.5 * uCellPx / r.zw;
-      int slot = k - 1;
-      o = kindType(q, t, slot);
-      vec4 o1 = kindType(q + vec2(hc.x, 0.0), t, slot), o2 = kindType(q - vec2(hc.x, 0.0), t, slot);
-      vec4 o3 = kindType(q + vec2(0.0, hc.y), t, slot), o4 = kindType(q - vec2(0.0, hc.y), t, slot);
-      o = max(max(max(o, o1), max(o2, o3)), o4);
-    }
+    else if (k == 1) o = kindType(q, t, uTypeUV[i], uTintA[i], uTintB[i]);
     else if (k == 3) o = kindCouncil(q, t, aspect);
     else if (k == 4) o = kindPod(q, t, aspect);
     else if (k == 5) o = kindGate(q, t, aspect);
     else if (k == 6) o = kindWave(q, t, aspect);
     else o = kindRiver(q, t, aspect);
+    // glyphs carry the light now (no fill behind them), so the project objects need more of it
+    if (k >= 3) o.rgb *= k == 4 ? 2.2 : 1.6;
     // fade toward the bottom edge so headings below stay readable, and at the frame edges
     float edge = smoothstep(0.0, 0.05, q.x) * smoothstep(1.0, 0.95, q.x) * smoothstep(0.0, 0.04, q.y) * smoothstep(1.0, 0.94, q.y);
-    if (k == 1 || k == 2) edge = 1.0;
+    if (k == 1) edge = 1.0;
     float ig = uIgnite[i];
     float h = hash21(cell + float(i) * 7.1) * 0.55 + q.x * 0.45;
     float reveal = smoothstep(h - 0.06, h, ig * 1.08);
@@ -331,16 +324,30 @@ uniform vec2 uCellDev;
 uniform float uTime;
 uniform float uDpr;
 uniform int uCount;
-uniform vec4 uRect[6];
-uniform int uSrc[6];
-uniform int uKind[6];
+uniform vec4 uRect[8];
+uniform int uSrc[8];
+uniform int uKind[8];
+uniform float uIgnite[8];
+uniform vec4 uTypeUV[8];
+uniform vec3 uTintA[8];
+uniform vec3 uTintB[8];
+uniform float uFill[8];
 uniform float uScroll;
+uniform float uTimeA;
 uniform sampler2D uCells;
 uniform sampler2D uAtlas;
 uniform sampler2D uCode;
-uniform sampler2D uType0;
-uniform sampler2D uType1;
+uniform sampler2D uType;
+uniform sampler2D uOrca;
 out vec4 outC;
+
+float glyphAt(vec2 cellf, vec2 cuv, int src, float scroll) {
+  int row = int(mod(cellf.y + scroll, 128.0));
+  int col = int(mod(cellf.x + floor(uTime * 2.0), 128.0));
+  float ch = texelFetch(uCode, ivec2(col, src * 128 + row), 0).r * 255.0;
+  vec2 g = vec2(mod(ch, 16.0), floor(ch / 16.0));
+  return texture(uAtlas, (g + vec2(0.04, 0.02) + cuv * vec2(0.92, 0.96)) / vec2(16.0, 6.0)).r;
+}
 
 void main() {
   vec2 fc = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
@@ -354,45 +361,73 @@ void main() {
   vec2 cssP = (vec2(cell) + 0.5) * uCellDev / uDpr;
   vec2 pxP = fc / uDpr;
   int src = 0;
-  float typeM = 0.0;
-  float typeNear = 0.0;
-  for (int i = 0; i < 6; i++) {
+  int ts = -1;
+  float typeM = 0.0, typeFill = 0.0, typeNear = 0.0;
+  vec2 tq = vec2(0.0);
+  vec2 oq = vec2(-1.0);
+  int osrc = 0;
+  for (int i = 0; i < 8; i++) {
     if (i >= uCount) break;
     vec4 r = uRect[i];
     if (cssP.x >= r.x && cssP.x <= r.x + r.z && cssP.y >= r.y && cssP.y <= r.y + r.w) src = uSrc[i];
-    int k = uKind[i];
-    if ((k == 1 || k == 2) && pxP.x >= r.x - 10.0 && pxP.x <= r.x + r.z + 10.0 && pxP.y >= r.y - 10.0 && pxP.y <= r.y + r.w + 10.0) {
-      vec2 tq = (pxP - r.xy) / r.zw;
-      bool inside = tq.x >= 0.0 && tq.x <= 1.0 && tq.y >= 0.0 && tq.y <= 1.0;
-      float m = k == 1 ? texture(uType0, tq).r : texture(uType1, tq).r;
-      float nb = k == 1 ? textureLod(uType0, tq, 3.0).r : textureLod(uType1, tq, 3.0).r;
-      typeM = max(typeM, inside ? m : 0.0);
-      typeNear = max(typeNear, nb);
+    if (uKind[i] == 0 && pxP.x >= r.x && pxP.x <= r.x + r.z && pxP.y >= r.y && pxP.y <= r.y + r.w) { oq = (pxP - r.xy) / r.zw; osrc = uSrc[i]; }
+    if (uKind[i] == 1 && pxP.x >= r.x - 12.0 && pxP.x <= r.x + r.z + 12.0 && pxP.y >= r.y - 12.0 && pxP.y <= r.y + r.w + 12.0) {
+      vec2 q = (pxP - r.xy) / r.zw;
+      vec2 uv = mix(uTypeUV[i].xy, uTypeUV[i].zw, clamp(q, 0.0, 1.0));
+      bool inside = q.x >= 0.0 && q.x <= 1.0 && q.y >= 0.0 && q.y <= 1.0;
+      float m = inside ? texture(uType, uv).r : 0.0;
+      typeNear = max(typeNear, textureLod(uType, uv, 3.0).r);
+      if (m > typeM) { typeM = m; ts = i; tq = q; typeFill = textureLod(uType, uv, 1.2).r; }
     }
   }
-  int row = int(mod(float(cell.y) + uScroll, 128.0));
-  int col = int(mod(float(cell.x) + floor(uTime * 2.0), 128.0));
-  float ch = texelFetch(uCode, ivec2(col, src * 128 + row), 0).r * 255.0;
-  vec2 g = vec2(mod(ch, 16.0), floor(ch / 16.0));
-  vec2 auv = (g + vec2(0.04, 0.02) + cuv * vec2(0.92, 0.96)) / vec2(16.0, 6.0);
-  float glyph = texture(uAtlas, auv).r;
 
+  // glyphs sit straight on the field: brightness and focus shape the forms, never a box behind them
+  float glyph = glyphAt(vec2(cell), cuv, src, uScroll);
   vec2 uv = vec2(fc.x / (uGrid.x * uCellDev.x), 1.0 - fc.y / (uGrid.y * uCellDev.y));
   vec3 near = textureLod(uCells, uv, 1.6).rgb * 4.0;
   vec3 wide = textureLod(uCells, uv, 3.4).rgb * 4.0;
-  vec3 sharp = light * glyph * 1.7;
-  vec3 soft = mix(near, light, 0.12) * 0.85;
-  vec3 col3 = mix(soft, sharp, focus) + near * 0.16 + wide * 0.32;
+  float lum = dot(light, vec3(0.333));
+  float g2 = pow(glyph, mix(1.0, 0.55, clamp(lum * 0.7, 0.0, 1.0)));
+  vec3 sharp = light * g2 * 1.8;
+  vec3 blurred = mix(near, wide, 0.3) * 0.5;
+  vec3 col3 = mix(blurred, sharp, focus) + near * 0.06 + wide * 0.22;
 
-  // headline letterforms: crisp contours cut from the field, filled with lit code
+  // the hero orca: a finer grid of glyphs inside a crisp silhouette, lit by the cell pass
+  if (oq.x >= 0.0) {
+    float tail = smoothstep(0.42, 1.0, oq.x);
+    float d = sin(oq.x * 5.0 - uTimeA * 1.6) * 0.055 * tail * tail + sin(uTimeA * 0.6) * 0.008;
+    vec4 OM = texture(uOrca, vec2(oq.x, oq.y - d));
+    float body = smoothstep(0.35, 0.65, OM.r);
+    // hold the field back around the figure so the silhouette reads against the dark
+    col3 *= 1.0 - 0.75 * smoothstep(0.0, 0.35, OM.b) * (1.0 - body);
+    if (body > 0.0) {
+      vec2 cellF = uCellDev * 0.6;
+      vec2 cfF = fc / cellF;
+      vec2 ctF = floor(cfF);
+      vec2 cpx = (ctF + 0.5) * cellF;
+      vec4 cF = textureLod(uCells, vec2(cpx.x / (uGrid.x * uCellDev.x), 1.0 - cpx.y / (uGrid.y * uCellDev.y)), 0.0);
+      vec3 lightF = cF.rgb * 4.0;
+      float gF = glyphAt(ctF, fract(cfF), osrc, uScroll * 1.7);
+      float gF2 = pow(gF, mix(1.0, 0.5, clamp(dot(lightF, vec3(0.333)) * 0.7, 0.0, 1.0)));
+      vec3 orc = mix(mix(near, wide, 0.3) * 0.5, lightF * gF2 * 2.0, cF.a);
+      col3 = mix(col3, orc + wide * 0.2, body);
+    }
+  }
+
+  // headline letterforms: crisp contours filled with a finer grid of that project's code, in its colour
   if (typeNear > 0.0) {
-    float lit = clamp(dot(light, vec3(0.333)) / 0.2, 0.0, 1.0);
-    vec3 tint = mix(vec3(1.0, 0.97, 0.93), light / max(max(light.r, max(light.g, light.b)), 0.001), 0.3);
-    vec3 letter = tint * (0.85 + glyph * 1.4) * lit;
-    // dim the field just around the letters so the contour reads
-    float near = clamp(typeNear * 4.0, 0.0, 1.0);
-    vec3 around = col3 * (1.0 - near * 0.35);
-    col3 = mix(around, letter, typeM);
+    col3 *= 1.0 - clamp(typeNear * 4.0, 0.0, 1.0) * 0.45;
+    if (ts >= 0) {
+      vec2 cellT = uCellDev * 0.62;
+      vec2 cfT = fc / cellT;
+      vec2 ct = floor(cfT);
+      float gT = pow(glyphAt(ct, fract(cfT), uSrc[ts], uScroll * 1.6), 0.7);
+      float hh = hash21(ct) * 0.5 + tq.x * 0.5;
+      float reveal = smoothstep(hh - 0.05, hh, uIgnite[ts] * 1.08);
+      vec3 tint = mix(uTintA[ts], uTintB[ts], smoothstep(0.0, 1.0, tq.x + 0.12 * sin(uTime * 0.4 + tq.y * 3.0)));
+      vec3 letter = tint * (gT * 2.2 + typeFill * uFill[ts]) * reveal;
+      col3 = mix(col3, letter, typeM);
+    }
   }
 
   // out-of-focus foreground motes
@@ -408,8 +443,6 @@ void main() {
   }
 
   vec3 base = vec3(0.027, 0.043, 0.122);
-  vec3 outc = base + vec3(1.0) - exp(-col3 * 1.25);
-  outc -= base * 0.0;
-  outC = vec4(outc, 1.0);
+  outC = vec4(base + vec3(1.0) - exp(-col3 * 1.25), 1.0);
 }
 `;

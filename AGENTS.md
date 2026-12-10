@@ -11,10 +11,15 @@ The previous Editorial direction is kept on `Toom68/portfolio-editorial`.
 
 ## The art
 
-- One fixed WebGL2 canvas (`src/scripts/art/`) draws everything. Elements with `data-art="orca|type|council|pod|gate|wave|river"`
+- One fixed WebGL2 canvas (`src/scripts/art/`) draws everything. `engine.ts` (main thread) reads the page and sends each frame to
+  `renderer.ts`, which runs in `worker.ts` on an OffscreenCanvas (main-thread fallback when OffscreenCanvas is missing), so context
+  creation and shader compiles never block input. Elements with `data-art="orca|type|council|pod|gate|wave|river"`
   are boxes the shader draws into; `data-src` picks which code text fills them.
 - Two passes: a cell pass (one fragment per glyph cell: light + focus) and a glyph pass (draws characters from the atlas,
-  bloom and depth of field from the cell texture's mips). `type` boxes are drawn crisp from a mask of the real HTML text.
+  bloom and depth of field from the cell texture's mips). `type` boxes (hero name, project titles, "In progress", "Say hi.") are packed into one mask atlas from the real HTML text and drawn
+  crisp with a finer grid of that project's code, tinted from `HUES` in engine.ts. `data-hue-section` sets the field hue per section.
+- The orca mask is a pre-rendered PNG (`public/art/orca-mask.png`, R body, G white markings, B height). Edit the paths in
+  `masks.ts` and regenerate it by calling `orcaMask()` in a page and saving the ImageData as PNG.
 - Glyph text is real code from the public repos in `public/code/*.txt`, made by `node scripts/fetch-code.mjs` (needs `gh`).
   Lines mentioning keys/tokens/secrets are dropped.
 - Shaders compile with `KHR_parallel_shader_compile`; D3D translation took ~2 s when it blocked the main thread.

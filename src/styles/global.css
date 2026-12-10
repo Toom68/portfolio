@@ -115,7 +115,7 @@ code, .code { font-family: var(--code); font-size: 0.86em; }
   transition: background-size 0.35s var(--ease-out), color 0.2s ease;
 }
 @media (hover: hover) and (pointer: fine) {
-  .link:hover { background-size: 0% 1px; background-position: 100% 100%; color: var(--amber); }
+  .link:hover { background-size: 0% 1px; background-position: 100% 100%; color: var(--hue, var(--amber)); }
 }
 .link:active { color: var(--pink); }
 
@@ -142,3 +142,13 @@ html.no-gl [data-art]:not([data-art='type']) {
   -webkit-mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 60%, transparent 100%);
   mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 60%, transparent 100%);
 }
+
+/* One dominant hue per section, taken from its art */
+[data-hue='hero'] { --hue: var(--amber); }
+[data-hue='council'] { --hue: var(--pink); }
+[data-hue='skills'] { --hue: var(--cyan); }
+[data-hue='jobhire'] { --hue: var(--amber); }
+[data-hue='cadence'] { --hue: var(--violet); }
+[data-hue='sentinel'] { --hue: #8fb0ff; }
+[data-hue='lab'] { --hue: var(--amber); }
+[data-hue='contact'] { --hue: var(--pink); }
