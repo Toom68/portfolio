@@ -119,6 +119,7 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
   const codeTex = tex(gl);
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, BAND_COLS, BAND_ROWS * bands, 0, gl.RED, gl.UNSIGNED_BYTE, bytes);
+  const denseTex = tex(gl);
 
   const atlasTex = tex(gl);
   const densTex = tex(gl);
@@ -162,6 +163,17 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
     const d = new Uint8Array(96).map((_, i) => Math.round((ink[i] / max) * 255));
     gl!.bindTexture(gl!.TEXTURE_2D, densTex);
     gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.R8, 96, 1, 0, gl!.RED, gl!.UNSIGNED_BYTE, d);
+    // letters draw from each band with only its high-ink characters kept, so their fill is even
+    const band = BAND_COLS * BAND_ROWS;
+    const dense = new Uint8Array(bytes.length);
+    for (let b = 0; b < bands; b++) {
+      const keep: number[] = [];
+      for (let i = b * band; i < (b + 1) * band; i++) if (d[bytes[i]] >= 150) keep.push(bytes[i]);
+      if (!keep.length) keep.push(3);
+      for (let i = 0; i < band; i++) dense[b * band + i] = keep[i % keep.length];
+    }
+    gl!.bindTexture(gl!.TEXTURE_2D, denseTex);
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.R8, BAND_COLS, BAND_ROWS * bands, 0, gl!.RED, gl!.UNSIGNED_BYTE, dense);
   }
 
   // type: headings drawn into the glyph field at their real CSS positions
@@ -239,7 +251,7 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
       mctx.letterSpacing = t.spacing;
       const g = t.band * 32;
       // R: letter coverage times the reveal
-      mctx.fillStyle = `rgb(${Math.round(255 * reveal)}, ${g}, 0)`;
+      mctx.fillStyle = `rgb(${Math.round(255 * reveal)}, ${g}, 0)`; // alpha carries coverage
       for (const w of t.words) {
         const wr = w.getBoundingClientRect();
         mctx.fillText(w.textContent ?? '', wr.left, wr.top + t.asc);
@@ -366,6 +378,7 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
     bind(cellP, 1, maskTex, 'uMask');
     bind(cellP, 2, codeTex, 'uCode');
     bind(cellP, 3, densTex, 'uDens');
+    bind(cellP, 4, denseTex, 'uDense');
     gl!.uniform2f(cellP.u.uCell, cw, ch);
     gl!.uniform2f(cellP.u.uGrid, cols, rows);
     gl!.uniform1i(cellP.u.uBandA, s.A % bands);

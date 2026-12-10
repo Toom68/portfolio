@@ -179,6 +179,21 @@ const email = 'bananasmoothieguy@gmail.com';
     line-height: 0.9;
   }
 
+  /* phones: bigger letters, the words wrap to fit, so no line carries more than it can hold */
+  @media (max-width: 639px) {
+    :global(.hero__title) {
+      font-size: 24vw;
+    }
+
+    :global(.hero__title .gline) {
+      display: inline;
+    }
+
+    .hero__slot {
+      width: min(46vw, 15rem);
+    }
+  }
+
   .hero__intro {
     grid-column: 1 / -1;
     grid-row: 3;

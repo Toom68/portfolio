@@ -42,15 +42,20 @@ float noise2(vec2 x) {
   return mix(mix(hash1(n), hash1(n + 1.0), f.x), mix(hash1(n + 57.0), hash1(n + 58.0), f.x), f.y);
 }
 
-// 0: agents orbiting one centre
+// 0: agents on three orbits round one hub (me, reviewing)
 float objSwarm(vec3 q) {
-  float d = length(q) - 0.6;
-  for (int i = 0; i < 7 + uZero; i++) {
+  float d = length(q) - 0.5;
+  for (int i = 0; i < 3 + uZero; i++) {
     float fi = float(i);
-    float a = uTime * (0.35 + 0.06 * fi) + fi * 0.9;
-    float r = 1.05 + 0.14 * sin(fi * 1.7);
-    vec3 c = vec3(cos(a) * r, sin(a * 1.3 + fi) * 0.48, sin(a) * r);
-    d = smin(d, length(q - c) - (0.16 + 0.06 * mod(fi, 3.0)), 0.3);
+    vec3 p = q;
+    p.yz *= rot(0.35 + fi * 0.62);
+    p.xy *= rot(fi * 1.05);
+    float R = 0.82 + 0.17 * fi;
+    d = min(d, sdTorus(p, vec2(R, 0.012)));
+    for (int k = 0; k < 2 + uZero; k++) {
+      float a = uTime * (0.55 - 0.12 * fi) + fi * 2.1 + float(k) * 3.14159;
+      d = min(d, length(p - vec3(cos(a) * R, 0.0, sin(a) * R)) - 0.085);
+    }
   }
   return d;
 }
@@ -98,23 +103,19 @@ float objLock(vec3 q) {
   return max(d, -max(hole, abs(q.z) - 0.3));
 }
 
-// 4: a keyboard playing a pattern
-float objKeys(vec3 q) {
-  q.yz *= rot(0.85);
-  float d = 1e5;
-  for (int i = 0; i < 10 + uZero; i++) {
-    float fi = float(i);
-    float x = (fi - 4.5) * 0.23;
-    float press = smoothstep(0.75, 1.0, sin(uTime * 3.0 - fi * 0.9)) * 0.045;
-    d = min(d, sdRBox(q - vec3(x, -press, 0.0), vec3(0.088, 0.07, 0.55), 0.015));
-  }
-  for (int i = 0; i < 9 + uZero; i++) {
-    float fi = float(i);
-    if (i == 2 || i == 6) continue;
-    float x = (fi - 4.0) * 0.23;
-    d = min(d, sdRBox(q - vec3(x, 0.14, -0.2), vec3(0.055, 0.08, 0.34), 0.012));
-  }
-  return d;
+// 4: a record spinning, for a music app
+float objVinyl(vec3 q) {
+  q.yz *= rot(1.05);
+  q.xz *= rot(uTime * 0.9);
+  float r = length(q.xz);
+  float disc = max(r - 1.12, abs(q.y) - 0.025);
+  // grooves: fine rings with a few wider gaps between tracks
+  float groove = 0.006 * sin(r * 110.0) + 0.012 * smoothstep(0.9, 1.0, abs(sin(r * 9.0)));
+  disc += r > 0.42 && r < 1.08 ? groove : 0.0;
+  float label = max(r - 0.38, abs(q.y) - 0.045);
+  float mark = sdBox(q - vec3(0.2, 0.045, 0.0), vec3(0.11, 0.012, 0.035));
+  float d = min(min(disc, label), mark);
+  return max(d, -(r - 0.04));
 }
 
 // 5: a map pin standing on a tile with the river cut into it
@@ -192,7 +193,7 @@ float obj(int k, vec3 q) {
   if (k == 1) return objCouncil(q);
   if (k == 2) return objRam(q);
   if (k == 3) return objLock(q);
-  if (k == 4) return objKeys(q);
+  if (k == 4) return objVinyl(q);
   if (k == 5) return objPin(q);
   if (k == 6) return objLid(q);
   return objSmall(q);
@@ -253,6 +254,7 @@ precision highp float;
 uniform sampler2D uScene;
 uniform sampler2D uMask;
 uniform sampler2D uCode;
+uniform sampler2D uDense;  // the same source with only high-ink characters kept, in order
 uniform sampler2D uDens;
 uniform vec2 uCell;
 uniform vec2 uGrid;
@@ -273,6 +275,10 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
 int codeAt(int band, int x, int y) {
   ivec2 t = ivec2(x % COLS, band * ROWS + (y % ROWS));
   return int(texelFetch(uCode, t, 0).r * 255.0 + 0.5);
+}
+int denseAt(int band, int x, int y) {
+  ivec2 t = ivec2(x % COLS, band * ROWS + (y % ROWS));
+  return int(texelFetch(uDense, t, 0).r * 255.0 + 0.5);
 }
 float dens(int idx) { return texelFetch(uDens, ivec2(idx, 0), 0).r; }
 
@@ -305,11 +311,11 @@ void main() {
   float target = -1.0;
   float level = 0.0;
 
-  bool type = mask.r > 0.14 + 0.42 * h;
+  // letters: alpha is the glyph coverage, snapped at one half so edges are crisp; red is the reveal
+  bool type = mask.a > 0.5 && h < mask.r * 1.02;
   if (type) {
-    // letters: the densest characters of the section's source, at full brightness
     band = int(mask.g * 255.0 / 32.0 + 0.5);
-    target = 1.0;
+    idx = denseAt(band, jx, rowTop);
     level = 1.0;
   } else if (scene.r > 0.0) {
     band = h < uMix ? uBandB : uBandA;
