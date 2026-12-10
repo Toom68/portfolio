@@ -1,0 +1,157 @@
+---
+import Project from './Project.astro';
+import SectionHead from './SectionHead.astro';
+import Council from './viz/Council.astro';
+import Skills from './viz/Skills.astro';
+import JobGate from './viz/JobGate.astro';
+import Sequencer from './viz/Sequencer.astro';
+import SentinelMap from './viz/SentinelMap.astro';
+
+const gh = (r: string) => `https://github.com/Toom68/${r}`;
+---
+
+<section class="work" id="work" data-section="01 work" aria-labelledby="work-title">
+  <div class="wrap">
+    <SectionHead no="01" id="work-title" title="Work" note="Five projects, all public on GitHub. Agent tooling first." />
+
+    <Project
+      id="council"
+      no="01"
+      title="Multiagent Council"
+      kicker="Agents review a project on their own, then argue about what they found."
+      stack="TypeScript / Node 22"
+      spec={[
+        { k: 'runtime deps', v: '0' },
+        { k: 'tests', v: '725 passing, CI on Node 22 and 24' },
+        { k: 'live run', v: '15 seats, full protocol' },
+        { k: 'agent lanes', v: 'devin, codex, claude' },
+      ]}
+      links={[{ href: gh('multiagentcouncil-orca'), label: 'multiagentcouncil-orca' }]}
+    >
+      <Fragment slot="copy">
+        <p>
+          One agent reviewing code misses things, and it rarely argues with itself. So the council splits a review into
+          independent seats and makes them <strong>challenge each other</strong> before anything reaches me.
+        </p>
+        <p>
+          The run is bounded on purpose, with limits on rounds, launches, concurrency and deadlines, and its state lives
+          in a durable journal. A scribe writes up the result and keeps the disagreements in.
+        </p>
+      </Fragment>
+      <Council slot="viz" />
+    </Project>
+
+    <Project
+      id="skills"
+      no="02"
+      title="Orca skills"
+      kicker="Skills for running more agents than one PC can hold."
+      stack="JavaScript / Node 18"
+      spec={[
+        { k: 'one devin session', v: 'about 2.8 GB, and it grows' },
+        { k: 'clean verbs', v: 'list, peek, warn, close, trim' },
+        { k: 'ram-borrower', v: 'two PCs on one LAN' },
+        { k: 'works from', v: 'Devin, Claude Code, Codex, Copilot' },
+      ]}
+      links={[
+        { href: gh('cleanskill'), label: 'clean' },
+        { href: gh('ram-borrower'), label: 'ram-borrower' },
+        { href: `${gh('multiagentcouncil-orca')}/tree/main/skills/council`, label: 'council skill' },
+      ]}
+    >
+      <Fragment slot="copy">
+        <p>
+          <strong>clean</strong> lists every live agent session with its real memory use, warns the agent, gives it time
+          to save, then closes it. Long chats get trimmed instead, after the transcript is saved to disk. It refuses to
+          close itself.
+        </p>
+        <p>
+          <strong>ram-borrower</strong> starts agents on the PC downstairs when this one is full. It screenshots that PC
+          first to check nobody is using it, and pauses its agents if someone sits down.
+        </p>
+      </Fragment>
+      <Skills slot="viz" />
+    </Project>
+
+    <Project
+      id="jobhire"
+      no="03"
+      title="auto-job-hire-mcp"
+      kicker="An MCP server that applies for jobs but can't press submit."
+      stack="TypeScript / MCP"
+      spec={[
+        { k: 'tools', v: '17, plus an apply_to_jobs prompt' },
+        { k: 'modes', v: 'sandbox, dry-run (default), live' },
+        { k: 'clients', v: 'Codex CLI, Devin CLI, Claude, Cursor' },
+        { k: 'tests', v: 'unit, browser and MCP end-to-end' },
+      ]}
+      links={[{ href: gh('auto-job-hire-mcp'), label: 'auto-job-hire-mcp' }]}
+    >
+      <Fragment slot="copy">
+        <p>
+          It finds entry-level jobs and fills in the forms, several at once. The AI decides what to write. It can't send
+          anything: <strong>I approve each application</strong> on a page whose address the AI never sees.
+        </p>
+        <p>
+          Until then a network guard aborts any request carrying my email, phone or surname, which also catches autosave
+          and forms that post on Enter.
+        </p>
+      </Fragment>
+      <JobGate slot="viz" />
+    </Project>
+
+    <Project
+      id="cadence"
+      no="04"
+      title="Cadence"
+      kicker="A music sequencer, written in Rust, that you can actually download."
+      stack="Rust / Windows and macOS"
+      spec={[
+        { k: 'instruments', v: '203 built in, plus SoundFonts' },
+        { k: 'editors', v: 'step grid, piano roll, arranger, mixer' },
+        { k: 'input', v: 'any USB MIDI keyboard' },
+        { k: 'latest release', v: 'v1.4.0, self-updating' },
+      ]}
+      links={[
+        { href: `${gh('cadence')}/releases/latest`, label: 'download' },
+        { href: gh('cadence'), label: 'source' },
+      ]}
+    >
+      <Fragment slot="copy">
+        <p>
+          Write drum patterns and melodies, arrange them into a song, mix, and export WAV, stems or MIDI. It runs offline
+          with <strong>no account and no telemetry</strong>, and songs are plain JSON files.
+        </p>
+        <p>Native synthesis on a real-time audio engine. No Electron, no web runtime.</p>
+      </Fragment>
+      <Sequencer slot="viz" />
+    </Project>
+
+    <Project
+      id="sentinel"
+      no="05"
+      title="Brisbane Sentinel"
+      kicker="Every public dataset about Brisbane, on one live map."
+      stack="TypeScript / MapLibre / Tauri"
+      spec={[
+        { k: 'layers', v: '~8,000' },
+        { k: 'live vehicles', v: '~1,000 to 1,400 TransLink' },
+        { k: 'also live', v: 'traffic, aircraft, weather, hazards' },
+        { k: 'desktop app', v: 'macOS, Windows, Linux' },
+      ]}
+      links={[
+        { href: gh('Brisbane-Sentinel'), label: 'Brisbane-Sentinel' },
+        { href: `${gh('Brisbane-Sentinel')}/releases/latest`, label: 'desktop app' },
+      ]}
+    >
+      <Fragment slot="copy">
+        <p>
+          Council, state and federal open data, plus live buses, trains, ferries and trams, in one map-first console. Click
+          anything and get a dossier with links to related things you can follow.
+        </p>
+        <p>Layers come live from the source APIs. The ones in use are cached locally and refreshed daily.</p>
+      </Fragment>
+      <SentinelMap slot="viz" />
+    </Project>
+  </div>
+</section>

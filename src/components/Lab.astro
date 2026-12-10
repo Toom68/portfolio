@@ -1,0 +1,279 @@
+---
+import SectionHead from './SectionHead.astro';
+---
+
+<section class="lab" id="lab" data-section="02 lab" aria-labelledby="lab-title">
+  <div class="wrap">
+    <SectionHead no="02" id="lab-title" title="Lab" note="Experiments I'm running now. The repos stay private until they're finished." />
+
+    <div class="lab__grid grid">
+      <article class="exp rv" aria-labelledby="exp-pay">
+        <div class="exp__top mono">
+          <span class="exp__id">exp. a</span>
+          <span class="exp__status"><i aria-hidden="true"></i>running</span>
+        </div>
+        <h3 class="exp__title" id="exp-pay">Can AI pay for itself?</h3>
+        <p class="exp__body">
+          Can coding agents, mostly on free models, earn US$200 in one month? That's what the subscription that runs them
+          costs. I keep full logs of everything they try.
+        </p>
+        <div class="count" data-countdown="2026-12-21T23:59:59+10:00">
+          <p class="label">time left</p>
+          <p class="count__v num" aria-live="off">
+            <span data-d>--</span><span class="u">d</span>
+            <span data-h>--</span><span class="u">h</span>
+            <span data-m>--</span><span class="u">m</span>
+            <span data-s>--</span><span class="u">s</span>
+          </p>
+        </div>
+        <dl class="exp__spec mono">
+          <div><dt>target</dt><dd class="num">US$200</dd></div>
+          <div><dt>deadline</dt><dd class="num">21 Dec 2026</dd></div>
+          <div><dt>models</dt><dd>mostly free</dd></div>
+        </dl>
+      </article>
+
+      <article class="exp rv" style="--d:1" aria-labelledby="exp-lid">
+        <div class="exp__top mono">
+          <span class="exp__id">exp. b</span>
+          <span class="exp__status"><i aria-hidden="true"></i>running</span>
+        </div>
+        <h3 class="exp__title" id="exp-lid">The Coffee Lid Problem</h3>
+        <p class="exp__body">
+          Different AI models get the same engineering task: redesign a takeaway coffee lid, with research, CAD, calculations
+          and simulation. I compare how each one reads the brief, designs, uses tools, delegates and checks its own work.
+        </p>
+        <figure class="lid">
+          <svg viewBox="0 0 320 120" aria-hidden="true">
+            <line class="lid__axis" x1="160" y1="6" x2="160" y2="114" />
+            <path class="lid__p lid__p--a" d="M22 92 L30 70 Q34 60 46 58 L120 54 Q132 40 150 38 L170 38 Q188 40 200 54 L274 58 Q286 60 290 70 L298 92" />
+            <path class="lid__p lid__p--b" d="M22 92 L28 66 Q32 56 46 54 L116 50 Q130 34 160 32 Q190 34 204 50 L274 54 Q288 56 292 66 L298 92" />
+            <path class="lid__p lid__p--c" d="M22 92 L32 72 Q36 64 48 62 L128 60 Q138 46 152 44 L168 44 Q182 46 192 60 L272 62 Q284 64 288 72 L298 92" />
+            <line class="lid__dim" x1="22" y1="106" x2="298" y2="106" />
+            <line class="lid__dim" x1="22" y1="100" x2="22" y2="112" />
+            <line class="lid__dim" x1="298" y1="100" x2="298" y2="112" />
+          </svg>
+          <figcaption class="mono">
+            <span><i class="sw sw--a"></i>model a</span>
+            <span><i class="sw sw--b"></i>model b</span>
+            <span><i class="sw sw--c"></i>model c</span>
+            <span class="lid__note">sketch, not results</span>
+          </figcaption>
+        </figure>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lab {
+    padding-top: clamp(2rem, 5vw, 4rem);
+    padding-bottom: clamp(5rem, 10vw, 9rem);
+  }
+
+  .lab__grid {
+    row-gap: var(--gutter);
+  }
+
+  .exp {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border: 1px solid var(--line);
+    background: var(--bg-1);
+  }
+
+  .exp__top {
+    display: flex;
+    justify-content: space-between;
+    color: var(--fg-3);
+  }
+
+  .exp__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--fg-2);
+  }
+
+  .exp__status i {
+    width: 6px;
+    height: 6px;
+    background: var(--signal);
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  .exp__title {
+    margin-top: clamp(2rem, 4vw, 3.5rem);
+    font-size: var(--t-h3);
+    font-weight: 500;
+    font-stretch: 92%;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  .exp__body {
+    margin-top: 1rem;
+    max-width: 36rem;
+    color: var(--fg-2);
+    text-wrap: pretty;
+  }
+
+  .count {
+    margin-top: auto;
+    padding-top: 2.5rem;
+  }
+
+  .count__v {
+    margin-top: 0.4rem;
+    font-size: clamp(2.25rem, 1.4rem + 3vw, 4rem);
+    font-weight: 500;
+    font-stretch: 85%;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .count__v .u {
+    font-family: var(--mono);
+    font-size: 0.875rem;
+    letter-spacing: 0;
+    color: var(--fg-3);
+    margin: 0 0.9em 0 0.2em;
+  }
+
+  .exp__spec {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .exp__spec div {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    padding-block: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .exp__spec dt {
+    color: var(--fg-3);
+  }
+
+  .lid {
+    margin-top: auto;
+    padding-top: 2.5rem;
+  }
+
+  .lid svg {
+    width: 100%;
+    overflow: visible;
+  }
+
+  .lid__axis {
+    stroke: var(--line-2);
+    stroke-dasharray: 6 3 1 3;
+  }
+
+  .lid__p {
+    fill: none;
+    stroke-width: 1.25;
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+    transition: stroke-dashoffset 1.8s var(--ease-io);
+  }
+
+  .is-in .lid__p {
+    stroke-dashoffset: 0;
+  }
+
+  .lid__p--a {
+    stroke: var(--fg);
+  }
+
+  .lid__p--b {
+    stroke: var(--signal);
+    transition-delay: 0.25s;
+  }
+
+  .lid__p--c {
+    stroke: var(--fg-3);
+    stroke-dasharray: 3 3;
+    stroke-dashoffset: 0;
+    opacity: 0;
+    transition: opacity 0.8s 0.9s;
+  }
+
+  .is-in .lid__p--c {
+    opacity: 1;
+  }
+
+  .lid__dim {
+    stroke: var(--fg-3);
+  }
+
+  .lid figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.2rem;
+    margin-top: 1.25rem;
+    color: var(--fg-3);
+  }
+
+  .lid figcaption span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .sw {
+    width: 14px;
+    height: 1px;
+    background: var(--fg);
+  }
+
+  .sw--b {
+    background: var(--signal);
+  }
+
+  .sw--c {
+    background: repeating-linear-gradient(90deg, var(--fg-3) 0 3px, transparent 3px 6px);
+  }
+
+  .lid__note {
+    margin-left: auto;
+  }
+
+  @media (min-width: 900px) {
+    .exp {
+      grid-column: span 6;
+      min-height: 34rem;
+    }
+  }
+</style>
+
+<script>
+  import { pad } from '../scripts/util';
+
+  document.querySelectorAll<HTMLElement>('[data-countdown]').forEach((el) => {
+    const end = new Date(el.dataset.countdown!).getTime();
+    const parts = ['d', 'h', 'm', 's'].map((k) => el.querySelector<HTMLElement>(`[data-${k}]`)!);
+    const tick = () => {
+      const ms = Math.max(0, end - Date.now());
+      const s = Math.floor(ms / 1000);
+      const v = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
+      parts.forEach((p, i) => (p.textContent = pad(v[i])));
+      if (ms === 0) {
+        el.querySelector('.label')!.textContent = 'deadline passed, results soon';
+        clearInterval(id);
+      }
+    };
+    const id = setInterval(tick, 1000);
+    tick();
+  });
+</script>

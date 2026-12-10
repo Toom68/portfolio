@@ -1,0 +1,63 @@
+---
+interface Props {
+  no: string;
+  id: string;
+  title: string;
+  note?: string;
+}
+const { no, id, title, note } = Astro.props;
+---
+
+<header class="sh grid">
+  <p class="sh__no mono rv"><span class="num">{no}</span></p>
+  <h2 class="sh__title rv" id={id} style="--d:1">{title}</h2>
+  {note && <p class="sh__note rv" style="--d:2">{note}</p>}
+</header>
+
+<style>
+  .sh {
+    align-items: end;
+    row-gap: 0.75rem;
+    padding-bottom: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .sh__no {
+    grid-column: 1 / -1;
+    color: var(--signal);
+  }
+
+  .sh__title {
+    grid-column: 1 / -1;
+    font-size: clamp(3.4rem, 1.5rem + 7.6vw, 10rem);
+    font-weight: 500;
+    font-stretch: 85%;
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+    margin-left: -0.05em;
+  }
+
+  .sh__note {
+    grid-column: 1 / -1;
+    max-width: 24rem;
+    color: var(--fg-2);
+    text-wrap: balance;
+  }
+
+  @media (min-width: 1024px) {
+    .sh__no {
+      grid-column: 1 / span 4;
+      align-self: start;
+    }
+
+    .sh__title {
+      grid-column: 1 / span 8;
+      grid-row: 2;
+    }
+
+    .sh__note {
+      grid-column: 9 / -1;
+      grid-row: 2;
+      padding-bottom: 0.6rem;
+    }
+  }
+</style>

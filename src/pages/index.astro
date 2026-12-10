@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import StatusBar from '../components/StatusBar.astro';
+import Hero from '../components/Hero.astro';
+import Work from '../components/Work.astro';
+import Lab from '../components/Lab.astro';
+import More from '../components/More.astro';
+import Contact from '../components/Contact.astro';
+---
+
+<Base
+  title="Thomas Maynard: I run AI agents and check their work"
+  description="Thomas Maynard, 15, Brisbane. I build tools for running AI coding agents in parallel, and I review what they ship."
+>
+  <StatusBar />
+  <main id="main">
+    <Hero />
+    <Work />
+    <Lab />
+    <More />
+    <Contact />
+  </main>
+</Base>

@@ -1,0 +1,367 @@
+---
+import Panel from '../Panel.astro';
+
+const steps = [
+  { tool: 'jobs_search', note: 'crew and retail jobs near home, weekends' },
+  { tool: 'application_open ×3', note: 'three application forms open at once' },
+  { tool: 'application_fill', note: 'answers typed in, copy_check flags robotic text' },
+  { tool: 'application_review', note: 'an approval page opens in my browser' },
+];
+const modes = [
+  { k: 'sandbox', d: 'The browser can only reach a local fake job board.', out: 'submitted to the fake job board' },
+  { k: 'dry-run', d: 'Real sites open and get filled in. My details never leave the machine.', out: 'held. dry-run never sends my details' },
+  { k: 'live', d: 'Sends, but only after I approve.', out: 'sent' },
+];
+---
+
+<Panel fig="03" label="one application" caption="The approve button stands in for the approval page. Its URL holds a secret the AI never sees." data-gate>
+  <div slot="aux" class="seg" role="group" aria-label="Mode">
+    {
+      modes.map((m) => (
+        <button type="button" data-mode={m.k} data-desc={m.d} data-out={m.out} aria-pressed={m.k === 'dry-run' ? 'true' : 'false'}>
+          {m.k}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="jg">
+    <p class="jg__mode mono"><span class="dim">mode</span> <span data-mode-desc>{modes[1].d}</span></p>
+    <ol class="jg__steps" data-steps>
+      {
+        steps.map((s, i) => (
+          <li class="st" data-step={i}>
+            <span class="st__node" aria-hidden="true" />
+            <span class="st__no mono num">0{i + 1}</span>
+            <span class="st__tool mono">{s.tool}</span>
+            <span class="st__note">{s.note}</span>
+            {i === 2 && (
+              <span class="st__guard mono" data-guard>
+                PII guard: autosave POST contained my email. aborted
+              </span>
+            )}
+          </li>
+        ))
+      }
+      <li class="st st--gate" data-step="4">
+        <span class="st__node" aria-hidden="true" />
+        <span class="st__no mono num">05</span>
+        <span class="st__tool mono">human approval</span>
+        <span class="st__note">nothing moves past here without me</span>
+        <span class="st__action">
+          <button type="button" class="approve mono" data-approve disabled>approve</button>
+          <span class="st__wait mono" data-wait>waiting</span>
+        </span>
+      </li>
+      <li class="st" data-step="5">
+        <span class="st__node" aria-hidden="true" />
+        <span class="st__no mono num">06</span>
+        <span class="st__tool mono">application_submit</span>
+        <span class="st__note" data-result aria-live="polite">-</span>
+      </li>
+    </ol>
+  </div>
+</Panel>
+
+<style>
+  .dim {
+    color: var(--fg-3);
+  }
+
+  .jg {
+    padding: clamp(1.1rem, 2.6vw, 1.75rem) clamp(0.85rem, 2.6vw, 1.75rem);
+  }
+
+  .jg__mode {
+    display: flex;
+    gap: 0.75rem;
+    min-height: 2.9em;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--fg);
+  }
+
+  .jg__steps {
+    position: relative;
+    display: grid;
+  }
+
+  .st {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.5rem 2rem 1fr;
+    column-gap: 0.5rem;
+    row-gap: 0.2rem;
+    padding-block: 0.75rem;
+    color: var(--fg-3);
+    transition: color 0.35s;
+  }
+
+  .st::before {
+    content: '';
+    position: absolute;
+    left: calc(0.75rem - 0.5px);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--line-2);
+  }
+
+  .st:first-child::before {
+    top: 1.15rem;
+  }
+
+  .st:last-child::before {
+    bottom: calc(100% - 1.15rem);
+  }
+
+  .st::after {
+    content: '';
+    position: absolute;
+    left: calc(0.75rem - 0.5px);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--fg);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .st.is-done::after {
+    transform: scaleY(1);
+  }
+
+  .st:last-child::after {
+    bottom: calc(100% - 1.15rem);
+  }
+
+  .st__node {
+    position: relative;
+    z-index: 1;
+    grid-row: 1;
+    width: 9px;
+    height: 9px;
+    margin: 0.35rem auto 0;
+    background: var(--bg-1);
+    border: 1px solid var(--line-2);
+    transition:
+      background-color 0.3s,
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+
+  .st__no {
+    grid-row: 1;
+    padding-top: 0.12rem;
+  }
+
+  .st__tool {
+    grid-row: 1;
+    padding-top: 0.12rem;
+    color: inherit;
+  }
+
+  .st__note {
+    grid-column: 3;
+    font-size: var(--t-small);
+    line-height: 1.4;
+  }
+
+  .st.is-on,
+  .st.is-done {
+    color: var(--fg-2);
+  }
+
+  .st.is-on .st__tool,
+  .st.is-done .st__tool {
+    color: var(--fg);
+  }
+
+  .st.is-on .st__node {
+    background: var(--fg);
+    border-color: var(--fg);
+    box-shadow: 0 0 0 4px rgb(235 232 224 / 0.1);
+  }
+
+  .st.is-done .st__node {
+    background: var(--fg-2);
+    border-color: var(--fg-2);
+  }
+
+  .st__guard {
+    grid-column: 3;
+    margin-top: 0.35rem;
+    justify-self: start;
+    padding: 0.15rem 0.45rem;
+    border: 1px solid var(--signal);
+    color: var(--signal);
+    font-size: var(--t-mono-s);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      opacity 0.3s,
+      transform 0.4s var(--ease-out);
+  }
+
+  .st__guard.is-on {
+    opacity: 1;
+    transform: none;
+  }
+
+  .st--gate .st__node {
+    border-color: var(--signal);
+    transform: rotate(45deg);
+  }
+
+  .st--gate.is-on .st__node {
+    background: var(--signal);
+    border-color: var(--signal);
+    box-shadow: 0 0 0 4px var(--signal-soft);
+    animation: wait 1.6s ease-in-out infinite;
+  }
+
+  .st--gate.is-on .st__tool {
+    color: var(--signal);
+  }
+
+  @keyframes wait {
+    50% {
+      box-shadow: 0 0 0 8px rgb(255 91 31 / 0.04);
+    }
+  }
+
+  .st__action {
+    grid-column: 3;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 0.6rem;
+  }
+
+  .approve {
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--line-2);
+    color: var(--fg-3);
+    font-size: var(--t-mono);
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+
+  .approve:not(:disabled) {
+    border-color: var(--signal);
+    color: var(--signal);
+  }
+
+  .approve:not(:disabled):hover {
+    background: var(--signal);
+    color: var(--bg);
+  }
+
+  .approve:disabled {
+    cursor: default;
+  }
+
+  .st__wait {
+    color: var(--fg-3);
+    font-size: var(--t-mono-s);
+  }
+
+  .st--gate.is-on .st__wait {
+    color: var(--signal);
+  }
+
+  .st.is-sent .st__note {
+    color: var(--fg);
+  }
+</style>
+
+<script>
+  import { reducedMotion, whileVisible } from '../../scripts/util';
+
+  document.querySelectorAll<HTMLElement>('[data-gate]').forEach((root) => {
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const guard = root.querySelector<HTMLElement>('[data-guard]')!;
+    const approve = root.querySelector<HTMLButtonElement>('[data-approve]')!;
+    const wait = root.querySelector<HTMLElement>('[data-wait]')!;
+    const out = root.querySelector<HTMLElement>("[data-result]")!;
+    const modeBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-mode]')];
+    const desc = root.querySelector<HTMLElement>('[data-mode-desc]')!;
+    const GATE = 4;
+    let mode = modeBtns.find((b) => b.getAttribute('aria-pressed') === 'true')!;
+    let at = -1;
+    let timer = 0;
+    let visible = false;
+
+    function paint() {
+      steps.forEach((s, i) => {
+        s.classList.toggle('is-done', i < at);
+        s.classList.toggle('is-on', i === at);
+      });
+      guard.classList.toggle('is-on', at >= 2);
+      approve.disabled = at !== GATE;
+      wait.textContent = at === GATE ? 'waiting for me' : at > GATE ? 'approved' : 'waiting';
+      if (at > GATE) {
+        out.textContent = mode.dataset.out!;
+        steps[5].classList.add('is-sent');
+      } else {
+        out.textContent = '-';
+        steps[5].classList.remove('is-sent');
+      }
+    }
+
+    function advance() {
+      clearTimeout(timer);
+      if (at < GATE) {
+        at++;
+        paint();
+        timer = window.setTimeout(advance, at === 2 ? 1500 : 950);
+      }
+    }
+
+    function restart() {
+      clearTimeout(timer);
+      at = -1;
+      paint();
+      if (reducedMotion.matches) {
+        at = GATE;
+        paint();
+        return;
+      }
+      timer = window.setTimeout(advance, 500);
+    }
+
+    approve.addEventListener('click', () => {
+      if (at !== GATE) return;
+      at = GATE + 1;
+      paint();
+      clearTimeout(timer);
+      timer = window.setTimeout(() => visible && restart(), 4800);
+    });
+
+    modeBtns.forEach((b) =>
+      b.addEventListener('click', () => {
+        mode = b;
+        modeBtns.forEach((m) => m.setAttribute('aria-pressed', String(m === b)));
+        desc.textContent = b.dataset.desc!;
+        if (at > GATE) paint();
+      }),
+    );
+
+    whileVisible(
+      root,
+      () => {
+        visible = true;
+        if (at < GATE) restart();
+      },
+      () => {
+        visible = false;
+        clearTimeout(timer);
+      },
+      '-15% 0px',
+    );
+  });
+</script>
