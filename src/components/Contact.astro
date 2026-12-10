@@ -1,0 +1,88 @@
+---
+const year = 2026;
+---
+
+<section class="contact" id="contact" aria-labelledby="contact-title" data-section data-rh="Contact" data-rh-n="09">
+  <div class="wrap">
+    <hr class="rule" data-reveal-rule />
+    <div class="grid head">
+      <p class="label n tnum" data-reveal><span class="accent-n">09</span> / Contact</p>
+      <p class="label where" data-reveal>Brisbane, UTC+10</p>
+    </div>
+    <h2 class="say display" id="contact-title" data-split-title>Say hi.</h2>
+    <div class="grid links">
+      <div class="mail" data-reveal>
+        <span class="label muted mail-head">Email <button class="copy label" type="button" data-copy="bananasmoothieguy@gmail.com"><span data-copy-label aria-live="polite">Copy</span></button></span>
+        <a class="big" href="mailto:bananasmoothieguy@gmail.com"><span class="ulink">bananasmoothieguy@gmail.com</span></a>
+      </div>
+      <a class="gh" href="https://github.com/Toom68" data-reveal>
+        <span class="label muted">GitHub</span>
+        <span class="big"><span class="ulink">Toom68</span> <span class="arrow" aria-hidden="true">↗</span></span>
+      </a>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap grid">
+      <p class="f1 label">Thomas Maynard, {year}</p>
+      <p class="f2 serif">Set in Schibsted Grotesk, Newsreader and IBM Plex Mono. Built with Astro by AI agents I directed in Orca, the same way as everything above.</p>
+      <p class="f3 label muted"><span class="kbd">G</span> shows the grid</p>
+    </div>
+  </footer>
+</section>
+
+<style>
+  .contact { padding-top: clamp(96px, 12vw, 200px); }
+  .head { padding-top: 14px; }
+  .n { grid-column: span 2; }
+  .accent-n { color: var(--accent); }
+  .where { grid-column: span 2; text-align: right; }
+  .say {
+    font-size: clamp(5rem, 21vw, 24rem);
+    letter-spacing: -0.065em;
+    line-height: 0.8;
+    margin: clamp(24px, 4vw, 56px) 0 0 -0.05em;
+    color: var(--accent);
+  }
+  .links { margin-top: clamp(36px, 5vw, 72px); row-gap: 28px; }
+  .mail, .gh { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--ink); padding-top: 12px; }
+  .big {
+    font-size: clamp(1.35rem, 3.2vw, 3.25rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .mail-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .copy { color: var(--ink); padding: 2px 0; }
+  .copy span { background-image: linear-gradient(currentColor, currentColor); background-size: 100% 1px; background-repeat: no-repeat; background-position: 0 100%; }
+  .copy:hover { color: var(--accent); }
+  .big .ulink { background-size: 100% 2px; padding-bottom: 2px; }
+  .big .ulink:hover, a:hover .big .ulink { background-size: 0% 2px; }
+  @media (min-width: 720px) {
+    .n { grid-column: span 3; }
+    .where { grid-column: span 3; }
+  }
+  @media (min-width: 1080px) {
+    .n { grid-column: 1 / span 6; }
+    .where { grid-column: 7 / span 6; text-align: left; }
+    .mail { grid-column: 1 / span 8; }
+    .gh { grid-column: 9 / span 4; }
+  }
+
+  .footer {
+    margin-top: clamp(96px, 10vw, 160px);
+    padding: 22px 0 28px;
+    border-top: 1px solid var(--rule);
+  }
+  .footer .grid { row-gap: 14px; align-items: baseline; }
+  .f1, .f2, .f3 { grid-column: 1 / -1; }
+  .f2 { font-size: var(--fs-sm); max-width: 52ch; color: var(--ink-2); }
+  .kbd { display: inline-block; border: 1px solid currentColor; padding: 0 5px; margin-right: 4px; }
+  @media (hover: none) { .f3 { display: none; } }
+  @media (min-width: 1080px) {
+    .f1 { grid-column: 1 / span 4; }
+    .f2 { grid-column: 5 / span 5; }
+    .f3 { grid-column: 10 / span 3; text-align: right; }
+  }
+</style>

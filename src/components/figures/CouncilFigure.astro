@@ -1,0 +1,107 @@
+---
+const funnel = [
+  { n: 15, label: 'reviewers, each working alone', dots: 15, kind: 'seat' },
+  { n: 30, label: 'claims filed', dots: 30, kind: 'claim' },
+  { n: 3, label: 'qualified challenges between reviewers', dots: 3, kind: 'challenge' },
+  { n: 1, label: 'report, dissent kept in', dots: 1, kind: 'report' },
+];
+
+const steps = [
+  ['An organiser', 'proposes 10 to 25 review perspectives for the project.'],
+  ['I', 'approve the roster. The approval is hash-bound, so if the config or code changes afterwards it has to be approved again.'],
+  ['Reviewers', 'inspect the project on their own and file findings with evidence.'],
+  ['Then they', 'challenge each other’s findings in bounded rounds. Authors can revise a claim or stand by it.'],
+  ['A scribe', 'writes one report that keeps the findings, the dissent and where each claim came from.'],
+];
+---
+
+<figure class="council" data-fig="council">
+  <div class="funnel">
+    {funnel.map((f) => (
+      <div class={`cell ${f.kind}`}>
+        <div class="dots" aria-hidden="true">
+          {Array.from({ length: f.dots }).map(() => <i />)}
+        </div>
+        <p class="num display" data-count={f.n}>{f.n}</p>
+        <p class="cap">{f.label}</p>
+      </div>
+    ))}
+  </div>
+  <figcaption class="figcap label">
+    <span class="muted">Fig. 1</span> The first full live council run. A small fixture and one round, so it isn't a load test. The README says that too.
+  </figcaption>
+
+  <ol class="steps" data-steps>
+    {steps.map(([who, what], i) => (
+      <li class="step" data-step>
+        <span class="s-n label tnum">{String(i + 1).padStart(2, '0')}</span>
+        <p><strong>{who}</strong> {what}</p>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .funnel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--ink);
+  }
+  .cell {
+    padding: 16px 16px 20px 0;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+  }
+  .cell:nth-child(odd) { border-right: 1px solid var(--rule); }
+  .cell:nth-child(even) { padding-left: 16px; }
+  .dots {
+    display: grid;
+    grid-template-columns: repeat(10, 8px);
+    gap: 5px;
+    height: 34px;
+    align-content: start;
+  }
+  .dots i { width: 8px; height: 8px; background: var(--ink); border-radius: 50%; }
+  .claim .dots i { border-radius: 0; width: 8px; height: 2px; margin-top: 3px; }
+  .challenge .dots i { background: var(--accent); border-radius: 0; transform: rotate(45deg); }
+  .report .dots i { border-radius: 0; width: 22px; height: 28px; background: none; border: 1.5px solid var(--ink); }
+  .num {
+    font-size: clamp(4rem, 9vw, 8.5rem);
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 0.82;
+    margin-top: 18px;
+  }
+  .challenge .num { color: var(--accent); }
+  .cap { margin-top: 12px; font-size: var(--fs-sm); max-width: 16ch; line-height: 1.3; }
+  .figcap { margin-top: 14px; max-width: 60ch; text-transform: none; letter-spacing: 0; font-size: 0.8125rem; }
+
+  .steps { margin-top: clamp(40px, 5vw, 64px); position: relative; }
+  .step {
+    display: grid;
+    grid-template-columns: 3.5ch 1fr;
+    gap: 12px;
+    padding: 14px 0 15px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--serif);
+    font-size: var(--fs-body);
+    line-height: 1.4;
+    transition: color 0.4s var(--ease);
+  }
+  .step:last-child { border-bottom: 1px solid var(--rule); }
+  .step strong { font-family: var(--grotesk); font-weight: 650; font-size: 0.92em; letter-spacing: -0.01em; }
+  .s-n { padding-top: 0.35em; transition: color 0.4s var(--ease); }
+  :global(html.motion) .step { color: var(--ink-2); }
+  :global(html.motion) .step.is-on { color: var(--ink); }
+  :global(html.motion) .step.is-on .s-n { color: var(--accent); }
+
+  @media (min-width: 720px) {
+    .funnel { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .cell { border-right: 1px solid var(--rule); padding: 16px 16px 20px; }
+    .cell:first-child { padding-left: 0; }
+    .cell:last-child { border-right: 0; }
+    .dots { grid-template-columns: repeat(5, 8px); height: 74px; }
+    .claim .dots { grid-template-columns: repeat(6, 8px); }
+  }
+</style>

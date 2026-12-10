@@ -1,0 +1,58 @@
+---
+import groteskUrl from '@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2?url';
+import serifUrl from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url';
+import serifItalicUrl from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-italic.woff2?url';
+import monoUrl from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+
+const latin =
+  'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+
+const fontFaces = `
+@font-face{font-family:'Grotesk';font-style:normal;font-display:swap;font-weight:400 900;src:url(${groteskUrl}) format('woff2');unicode-range:${latin}}
+@font-face{font-family:'Serif';font-style:normal;font-display:swap;font-weight:200 800;src:url(${serifUrl}) format('woff2');unicode-range:${latin}}
+@font-face{font-family:'Serif';font-style:italic;font-display:swap;font-weight:200 800;src:url(${serifItalicUrl}) format('woff2');unicode-range:${latin}}
+@font-face{font-family:'Mono';font-style:normal;font-display:swap;font-weight:400;src:url(${monoUrl}) format('woff2');unicode-range:${latin}}
+`;
+---
+
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Thomas Maynard" />
+    <meta name="theme-color" content="#f4f0e8" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href={groteskUrl} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontFaces}></style>
+    <script is:inline>
+      (function () {
+        var d = document.documentElement;
+        var stored = null;
+        try { stored = localStorage.getItem('motion'); } catch (e) {}
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (stored === 'off' || (stored === null && reduce)) d.classList.add('motion-off');
+        else d.classList.add('motion');
+        d.classList.add('js');
+        setTimeout(function () { if (!window.__motionReady) { d.classList.remove('motion'); d.classList.add('motion-off'); } }, 2500);
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to the work</a>
+    <slot />
+  </body>
+</html>

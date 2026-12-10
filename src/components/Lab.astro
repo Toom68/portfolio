@@ -1,0 +1,98 @@
+---
+import { daysUntil } from '../scripts/days';
+
+const deadline = '2026-12-21';
+const daysLeft = daysUntil(deadline);
+---
+
+<section class="lab inverse" id="lab" aria-labelledby="lab-title" data-section data-rh="In progress" data-rh-n="06" data-theme="ink">
+  <div class="wrap">
+    <div class="grid head">
+      <p class="label n tnum" data-reveal><span class="accent-n">06</span> / Lab</p>
+      <h2 class="title display" id="lab-title" data-split-title>In progress</h2>
+      <p class="intro lede" data-split>Two experiments I’m running right now. Both are private for now, so there’s nothing to click yet.</p>
+    </div>
+
+    <div class="grid items">
+      <article class="item lid" aria-labelledby="lid-title">
+        <svg class="drawing" viewBox="0 0 480 220" aria-hidden="true" data-draw>
+          <path class="centre" d="M240 10 V210" />
+          <path class="lidline" d="M40 150 H70 C78 150 80 142 84 128 L92 96 C96 82 104 78 118 78 H200 C210 78 214 70 218 60 L222 50 C224 44 230 42 240 42 C250 42 256 44 258 50 L262 60 C266 70 270 78 280 78 H362 C376 78 384 82 388 96 L396 128 C400 142 402 150 410 150 H440" />
+          <path class="lidline thin" d="M40 160 H440" />
+          <path class="dim" d="M40 190 H440 M40 182 V198 M440 182 V198" />
+        </svg>
+        <p class="label muted kicker">Experiment A</p>
+        <h3 class="item-title display" id="lid-title">The Coffee Lid Problem</h3>
+        <div class="body">
+          <p>I give different AI models the same engineering job: redesign a takeaway coffee lid, with research, CAD, calculations and simulation.</p>
+          <p>Then I compare how each one reads the brief, designs, uses tools, hands off work and checks itself. The lid is the excuse. How they work is the point.</p>
+        </div>
+      </article>
+
+      <article class="item pay" aria-labelledby="pay-title">
+        <div class="target" aria-hidden="true">
+          <p class="big display">US$200</p>
+          <p class="label">in one month</p>
+        </div>
+        <p class="label muted kicker">Experiment B</p>
+        <h3 class="item-title display" id="pay-title">Can AI pay for itself?</h3>
+        <div class="body">
+          <p>Can coding agents, mostly on free models, earn US$200 in a month? That’s what the subscription that runs them costs. Every step is logged.</p>
+        </div>
+        <dl class="clock">
+          <div><dt class="label muted">Deadline</dt><dd class="tnum">21 Dec 2026</dd></div>
+          <div><dt class="label muted">Days left</dt><dd class="tnum" data-days data-deadline={deadline}>{daysLeft}</dd></div>
+        </dl>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lab {
+    margin-top: clamp(96px, 12vw, 200px);
+    background: var(--ink);
+    color: var(--ink-paper);
+    padding: clamp(72px, 9vw, 140px) 0 clamp(80px, 10vw, 160px);
+  }
+  .lab :global(.muted) { color: rgb(236 230 218 / 0.62); }
+  .head { row-gap: 18px; }
+  .n { grid-column: 1 / -1; }
+  .accent-n { color: var(--accent); }
+  .title { grid-column: 1 / -1; font-size: var(--fs-1); margin-left: -0.04em; margin-top: clamp(12px, 2vw, 32px); }
+  .intro { grid-column: 1 / -1; max-width: 26ch; margin-top: 8px; }
+
+  .items { margin-top: clamp(56px, 7vw, 112px); row-gap: 72px; }
+  .item { grid-column: 1 / -1; border-top: 1px solid rgb(236 230 218 / 0.9); padding-top: 18px; display: flex; flex-direction: column; }
+  .kicker { margin-top: 28px; }
+  .item-title { font-size: var(--fs-2); letter-spacing: -0.04em; line-height: 0.95; margin-top: 10px; text-wrap: balance; }
+  .item .body { margin-top: 20px; max-width: 34em; }
+
+  .drawing { width: 100%; max-width: 480px; height: auto; aspect-ratio: 480 / 220; }
+  .drawing path { fill: none; stroke: var(--ink-paper); }
+  .lidline { stroke-width: 2.2; }
+  .lidline.thin { stroke-width: 1; opacity: 0.5; }
+  .centre { stroke-width: 1; stroke-dasharray: 10 4 2 4; opacity: 0.5; }
+  .dim { stroke-width: 1; stroke: var(--accent) !important; }
+
+  .target { aspect-ratio: 480 / 220; max-width: 480px; display: flex; flex-direction: column; justify-content: center; }
+  .big { font-size: clamp(3.6rem, 8.5vw, 8rem); color: var(--accent); letter-spacing: -0.06em; line-height: 0.85; font-weight: 720; }
+  .target .label { margin-top: 10px; }
+
+  .clock { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgb(236 230 218 / 0.25); }
+  .clock div { padding: 12px 0; border-bottom: 1px solid rgb(236 230 218 / 0.25); }
+  .clock dd { font-size: clamp(1.75rem, 3vw, 2.75rem); font-weight: 650; letter-spacing: -0.04em; margin-top: 4px; }
+
+  @media (min-width: 720px) {
+    .item.lid { grid-column: 1 / span 3; }
+    .item.pay { grid-column: 4 / span 3; }
+    .intro { grid-column: 1 / span 5; }
+  }
+  @media (min-width: 1080px) {
+    .n { grid-column: 1 / span 3; }
+    .title { grid-column: 1 / -1; }
+    .intro { grid-column: 7 / span 5; margin-top: -0.2em; }
+    .item.lid { grid-column: 1 / span 6; }
+    .item.pay { grid-column: 7 / span 6; }
+  }
+</style>

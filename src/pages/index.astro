@@ -1,0 +1,140 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import CaseStudy from '../components/CaseStudy.astro';
+import CouncilFigure from '../components/figures/CouncilFigure.astro';
+import RamFigure from '../components/figures/RamFigure.astro';
+import GateFigure from '../components/figures/GateFigure.astro';
+import CadenceFigure from '../components/figures/CadenceFigure.astro';
+import SentinelFigure from '../components/figures/SentinelFigure.astro';
+import Lab from '../components/Lab.astro';
+import About from '../components/About.astro';
+import OtherWork from '../components/OtherWork.astro';
+import Contact from '../components/Contact.astro';
+import Motion from '../components/Motion.astro';
+
+const gh = (repo: string) => `https://github.com/Toom68/${repo}`;
+---
+
+<Base
+  title="Thomas Maynard, builds software with AI agents"
+  description="I'm Thomas, 15, from Brisbane. I build software with AI coding agents running in parallel in Orca, and check their work before it ships."
+>
+  <Header />
+  <main>
+    <Hero />
+
+    <section id="work" aria-labelledby="work-title" class="work">
+      <h2 id="work-title" class="sr-only">Selected work</h2>
+
+      <CaseStudy
+        id="council"
+        n="01"
+        title="Multiagent Council"
+        kicker="Agent review protocol"
+        deck="One AI reviewer misses things. So I made a group of them argue."
+        meta={[
+          { k: 'Built with', v: 'TypeScript, Node 22, no runtime dependencies' },
+          { k: 'Tests', v: '725 passing locally, CI on Node 22 and 24' },
+          { k: 'Runs on', v: 'Orca, with Devin or Codex reviewer seats' },
+        ]}
+        links={[{ href: gh('multiagentcouncil-orca'), label: 'Code on GitHub' }]}
+      >
+        <p>Point it at a project and it puts together a panel of AI reviewers. Each one inspects the project on its own, then they challenge each other’s findings in bounded rounds.</p>
+        <p>A scribe writes up one report with the evidence, how confident each finding is, what wasn’t covered, and where the reviewers still disagree. No reviewer starts until I approve the roster.</p>
+        <p>Orca is the only host for now, but the protocol sits behind an adapter, so other hosts can be added later.</p>
+        <CouncilFigure slot="figure" />
+      </CaseStudy>
+
+      <CaseStudy
+        id="skills"
+        n="02"
+        title="Orca skills"
+        kicker="Tools for running lots of agents"
+        deck="Every Devin session starts at around 2.8 GB. A handful and my PC is full."
+        meta={[
+          { k: 'Skills', v: '<span class="code">clean</span>, <span class="code">ram-borrower</span>, <span class="code">council</span>' },
+          { k: 'Built with', v: 'JavaScript, Node 18+, zero dependencies' },
+          { k: 'Works from', v: 'Devin CLI, Claude Code, Codex, Copilot' },
+        ]}
+        links={[
+          { href: gh('cleanskill'), label: 'clean on GitHub' },
+          { href: gh('ram-borrower'), label: 'ram-borrower on GitHub' },
+        ]}
+      >
+        <p>So I wrote skills that let agents sort it out themselves. Each one is a SKILL.md and a script over the normal <code>orca</code> CLI, so any agent Orca can run can use them.</p>
+        <p><strong>clean</strong> lists every live session with its real memory use. It warns a session before closing it, reads the reply, and refuses to close itself. Long chats get trimmed: the transcript goes to disk first, then the agent compacts.</p>
+        <p><strong>ram-borrower</strong> starts new agents on the second PC downstairs when this one is full. First it takes two screenshots 10 seconds apart and checks for recent input, so it asks before borrowing a PC someone is using. If someone sits down later, the agents freeze and hand the RAM back.</p>
+        <RamFigure slot="figure" />
+      </CaseStudy>
+
+      <CaseStudy
+        id="jobhire"
+        n="03"
+        title="Auto Job Hire"
+        kicker="MCP server"
+        deck="It fills in job applications for me. It can’t send one without me."
+        meta={[
+          { k: 'Built with', v: 'TypeScript, Playwright, MCP' },
+          { k: 'Modes', v: 'Sandbox, dry-run (default), live' },
+          { k: 'Tests', v: 'Unit, browser and full MCP end-to-end, against a local fake job board' },
+        ]}
+        links={[{ href: gh('auto-job-hire-mcp'), label: 'Code on GitHub' }]}
+      >
+        <p>An MCP server for entry-level and casual jobs like fast food, retail and warehouse work. The AI picks which jobs fit and writes each answer from my resume. The server opens the application pages, several at once, then types, ticks boxes and uploads files.</p>
+        <p>It also checks its own writing for AI tells, like the word “passionate” or em dashes, before it fills a box. Answers that sound like a bot are the biggest risk with a tool like this.</p>
+        <GateFigure slot="figure" />
+      </CaseStudy>
+
+      <CaseStudy
+        id="cadence"
+        n="04"
+        title="Cadence"
+        kicker="Native desktop app"
+        deck="A music sequencer written in Rust, with real releases you can install."
+        meta={[
+          { k: 'Built with', v: 'Rust, no Electron or web runtime' },
+          { k: 'Runs on', v: 'Windows 10+, macOS 11+' },
+          { k: 'Inside', v: '203 instruments, MIDI keyboard input, WAV, stem and MIDI export' },
+        ]}
+        links={[
+          { href: 'https://github.com/Toom68/cadence/releases/latest', label: 'Download the latest release' },
+          { href: gh('cadence'), label: 'Code on GitHub' },
+        ]}
+      >
+        <p>Step sequencer, piano roll, arranger and mixer in one window. Songs are plain JSON files, and there’s no account and no telemetry.</p>
+        <p>Pushing a version tag makes CI build and test both platforms and publish a signed release. Installed copies check the signature before they update themselves.</p>
+        <CadenceFigure slot="wide" />
+      </CaseStudy>
+
+      <CaseStudy
+        id="sentinel"
+        n="05"
+        title="Brisbane Sentinel"
+        kicker="Open-data console"
+        deck="Nearly every public dataset about Brisbane, on one live map."
+        meta={[
+          { k: 'Built with', v: 'TypeScript, Fastify, React, MapLibre GL, Tauri' },
+          { k: 'Runs as', v: 'Desktop app for macOS, Windows and Linux, or a local server' },
+        ]}
+        links={[{ href: gh('Brisbane-Sentinel'), label: 'Code on GitHub' }]}
+      >
+        <p>Council, state and federal data, plus live feeds: traffic, aircraft, weather, fires, outages and every TransLink vehicle on the network.</p>
+        <p>Click anything and you get a dossier with typed links you can follow to related things. Layers are pulled live from the source, and the ones in use are cached and refreshed daily.</p>
+        <SentinelFigure slot="figure" />
+      </CaseStudy>
+    </section>
+
+    <Lab />
+    <About />
+    <OtherWork />
+    <Contact />
+  </main>
+
+  <div class="grid-overlay" aria-hidden="true" data-grid-overlay>
+    <div class="wrap"><div class="grid">{Array.from({ length: 12 }).map(() => <span />)}</div></div>
+  </div>
+
+  <Motion />
+</Base>

@@ -1,0 +1,104 @@
+---
+import { Picture } from 'astro:assets';
+import main from '../../assets/cadence/midnight-main.png';
+import mixer from '../../assets/cadence/midnight-mixer.png';
+import keys from '../../assets/cadence/midnight-keys-melodic.png';
+
+const pattern = [1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0];
+---
+
+<div class="cadence grid" data-fig="cadence">
+  <div class="steps" aria-hidden="true" data-seq>
+    {pattern.map((on, i) => <span class:list={['st', { on: on === 1, beat: i % 4 === 0 }]} style={`--d:${(i * 0.15).toFixed(2)}s`} />)}
+  </div>
+
+  <figure class="shot main-shot">
+    <div class="frame" data-shot>
+      <Picture
+        src={main}
+        formats={['avif', 'webp']}
+        widths={[720, 1100, 1456]}
+        sizes="(min-width: 1080px) 92vw, 100vw"
+        alt="Cadence with its demo song, Afterglow, open: drum, bass, keys and melody clips on the arranger timeline, the instrument library on the left, and the drum step grid below."
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <figcaption class="figcap label"><span class="muted">Fig. 5</span> Arranger and step sequencer, Midnight theme.</figcaption>
+  </figure>
+
+  <figure class="shot side a">
+    <div class="frame" data-shot>
+      <Picture
+        src={mixer}
+        formats={['avif', 'webp']}
+        widths={[480, 720, 1000]}
+        sizes="(min-width: 1080px) 45vw, 100vw"
+        alt="Cadence's mixer: a channel strip per track with fader, pan, filter, delay, reverb and drive, plus a bus and the master meters."
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <figcaption class="figcap label"><span class="muted">Fig. 6</span> Mixer.</figcaption>
+  </figure>
+
+  <figure class="shot side b">
+    <div class="frame" data-shot>
+      <Picture
+        src={keys}
+        formats={['avif', 'webp']}
+        widths={[480, 720, 1000]}
+        sizes="(min-width: 1080px) 45vw, 100vw"
+        alt="Cadence's keyboard tab: a two-octave piano with the computer keys that play each note printed on it."
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <figcaption class="figcap label"><span class="muted">Fig. 7</span> Keyboard tab, for playing and recording notes.</figcaption>
+  </figure>
+</div>
+
+<style>
+  .cadence { row-gap: clamp(28px, 3vw, 44px); }
+  .steps {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    gap: 4px;
+    border-top: 1px solid var(--ink);
+    padding-top: 14px;
+  }
+  .st {
+    height: 18px;
+    border: 1px solid var(--ink);
+    position: relative;
+  }
+  .st.on { background: var(--ink); }
+  .st.beat { border-width: 1px 1px 3px; }
+  :global(html.motion) .steps.is-playing .st { animation: step 2.4s steps(1, end) infinite; animation-delay: var(--d); }
+  :global(html.motion) .steps.is-playing .st.on { animation-name: stepOn; }
+  @keyframes step { 0%, 6.25% { background: var(--accent); } 6.26%, 100% { background: transparent; } }
+  @keyframes stepOn { 0%, 6.25% { background: var(--accent); } 6.26%, 100% { background: var(--ink); } }
+
+  .shot { grid-column: 1 / -1; }
+  .frame {
+    overflow: hidden;
+    background: #0d0f14;
+    aspect-ratio: 1456 / 939;
+  }
+  .frame :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .side .frame { aspect-ratio: 1456 / 560; }
+  .side .frame :global(img) { object-position: 50% 96%; }
+  .figcap { margin-top: 10px; text-transform: none; letter-spacing: 0; font-size: 0.8125rem; }
+
+  @media (min-width: 720px) {
+    .side.a { grid-column: 1 / span 3; }
+    .side.b { grid-column: 4 / span 3; }
+  }
+  @media (min-width: 1080px) {
+    .main-shot { grid-column: 1 / -1; }
+    .side.a { grid-column: 1 / span 6; }
+    .side.b { grid-column: 7 / span 6; }
+    .side.b { margin-top: clamp(40px, 8vw, 140px); }
+  }
+</style>

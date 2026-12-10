@@ -1,0 +1,92 @@
+---
+const before = ['jobs_search', 'application_open ×3', 'application_fill', 'copy_check', 'application_review'];
+const after = ['application_submit'];
+
+const guards = [
+  ['Out-of-band approval', 'The approval page opens in my browser. Its URL has a secret the AI never sees. Change a field after approving and the approval is cancelled.'],
+  ['Network PII guard', 'Any request carrying my email, phone or surname is aborted until I approve. That includes autosave and pressing Enter.'],
+  ['Three modes', 'Sandbox only reaches a local fake job board. Dry-run is the default and keeps my details on the machine. Live sends after approval.'],
+  ['No submit clicks', 'The click tool refuses final submit buttons. Only application_submit can send.'],
+];
+---
+
+<figure class="gate" data-fig="gate">
+  <div class="track" data-gate-track>
+    <p class="lane label muted">AI</p>
+    <ol class="calls">
+      {before.map((c) => <li class="call code" data-call>{c}</li>)}
+    </ol>
+    <div class="wall" data-wall>
+      <span class="wall-bar" aria-hidden="true"></span>
+      <p class="wall-label"><strong>I approve</strong> on a page the AI can’t open</p>
+    </div>
+    <ol class="calls after">
+      {after.map((c) => <li class="call code" data-call>{c}</li>)}
+    </ol>
+  </div>
+  <figcaption class="figcap label">
+    <span class="muted">Fig. 4</span> The tool calls for one batch of applications. Everything before the line runs on its own. Nothing after it happens without me.
+  </figcaption>
+
+  <dl class="guards">
+    {guards.map(([k, v]) => (
+      <div class="g" data-reveal>
+        <dt>{k}</dt>
+        <dd class="serif">{v}</dd>
+      </div>
+    ))}
+  </dl>
+</figure>
+
+<style>
+  .track {
+    border-top: 1px solid var(--ink);
+    padding-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .calls { display: flex; flex-direction: column; gap: 6px; counter-reset: c; }
+  .call {
+    position: relative;
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 7px 10px 6px;
+    border: 1px solid var(--ink);
+    font-size: 0.8125rem;
+    background: var(--paper);
+    white-space: nowrap;
+  }
+  .after .call { background: var(--ink); color: var(--paper); }
+  .wall { position: relative; padding: 18px 0; display: flex; align-items: center; gap: 14px; }
+  .wall-bar { display: block; height: 4px; width: 100%; max-width: 120px; background: var(--accent); transform-origin: 0 50%; }
+  .wall-label { font-size: var(--fs-sm); line-height: 1.3; max-width: 22ch; }
+  .wall-label strong { font-weight: 700; }
+  .lane { display: none; }
+
+  @media (min-width: 720px) {
+    .track { grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 0; }
+    .calls { align-items: flex-end; }
+    .calls.after { align-items: flex-start; }
+    .call { align-self: auto; }
+    .wall { flex-direction: column; align-self: stretch; padding: 0 clamp(16px, 2vw, 28px); gap: 10px; justify-content: center; }
+    .wall-bar { width: 4px; height: 100%; min-height: 180px; max-width: none; transform-origin: 50% 0; }
+    .wall-label { position: absolute; bottom: -4px; left: 50%; transform: translate(-50%, 100%); text-align: center; width: 18ch; padding-top: 8px; }
+    .track { padding-bottom: 64px; }
+  }
+
+  .figcap { margin-top: 14px; max-width: 60ch; text-transform: none; letter-spacing: 0; font-size: 0.8125rem; }
+
+  .guards {
+    margin-top: clamp(36px, 4vw, 56px);
+    display: grid;
+    grid-template-columns: 1fr;
+    border-top: 1px solid var(--ink);
+  }
+  .g { padding: 14px 0 18px; border-bottom: 1px solid var(--rule); }
+  .g dt { font-weight: 650; letter-spacing: -0.01em; font-size: 1.0625rem; }
+  .g dd { margin-top: 6px; font-size: var(--fs-body); line-height: 1.42; }
+  @media (min-width: 720px) {
+    .guards { grid-template-columns: 1fr 1fr; column-gap: calc(var(--gutter) * 2); }
+  }
+</style>
