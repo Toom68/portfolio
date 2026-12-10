@@ -43,8 +43,6 @@ html {
   scroll-padding-top: calc(var(--header-h) + 12px);
   scrollbar-color: var(--space-3) var(--space);
 }
-html.live { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html.live { scroll-behavior: auto; } }
 
 body {
   margin: 0;
