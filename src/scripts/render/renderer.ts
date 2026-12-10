@@ -284,6 +284,8 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
   }
 
   const noType = import.meta.env.DEV && new URLSearchParams(location.search).has('notype');
+  // dev only: light the source code around the object, used to render the still fallback
+  const glow = import.meta.env.DEV && new URLSearchParams(location.search).has('glow');
 
   // input
   const mouse = { x: -1e4, y: -1e4, s: 0, last: 0, tx: 0, ty: 0 };
@@ -371,7 +373,8 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
     gl!.uniform1f(cellP.u.uMix, s.mix);
     gl!.uniform1f(cellP.u.uTime, time);
     gl!.uniform1i(cellP.u.uZero, 0);
-    gl!.uniform4f(cellP.u.uMouse, mouse.x * dpr, H - mouse.y * dpr, opts.reduced ? 0 : mouse.s, 120 * dpr);
+    if (glow) gl!.uniform4f(cellP.u.uMouse, s.x * dpr, H - s.y * dpr, 1, s.rad * dpr * 0.8);
+    else gl!.uniform4f(cellP.u.uMouse, mouse.x * dpr, H - mouse.y * dpr, opts.reduced ? 0 : mouse.s, 120 * dpr);
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
 
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);

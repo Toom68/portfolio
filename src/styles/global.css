@@ -175,11 +175,12 @@ button {
 
 @media (min-width: 1024px) {
   .field__fallback {
-    top: 50%;
+    top: calc(var(--bar-h) + 1.5rem);
     left: auto;
     right: var(--margin);
-    width: min(44vw, 74vh);
-    transform: translateY(-58%);
+    width: auto;
+    height: min(calc(100svh - var(--bar-h) - 4rem), 48vw);
+    transform: none;
   }
 }
 
