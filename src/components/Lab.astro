@@ -45,7 +45,7 @@ const daysLeft = daysUntil(deadline);
 <style>
   .lab { padding-block: clamp(96px, 14vw, 200px); }
   .head { display: grid; gap: 22px; }
-  .title { font-size: var(--fs-title); margin-left: -0.04em; }
+  .title { font-size: var(--fs-title); }
   .intro { font-size: var(--fs-deck); line-height: 1.25; color: var(--text-2); max-width: 26ch; text-wrap: balance; }
   .items { margin-top: clamp(48px, 7vw, 104px); display: grid; gap: 64px; }
   .item {
@@ -68,9 +68,9 @@ const daysLeft = daysUntil(deadline);
   .clock dt { font-size: var(--fs-sm); color: var(--text-2); }
   .clock dd { font-family: var(--display); font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
   @media (min-width: 1080px) {
-    .head { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; }
+    .head { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; }
     .title { grid-column: 1 / span 7; }
-    .intro { grid-column: 9 / span 4; padding-bottom: 0.5em; }
+    .intro { grid-column: 8 / span 5; padding-top: 0.6em; }
     .items { grid-template-columns: 1fr 1fr; gap: var(--gutter); }
   }
 </style>

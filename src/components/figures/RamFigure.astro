@@ -80,7 +80,9 @@ next agent goes to: downstairs. prefer=remote</code></pre>
   }
   .term .muted { color: var(--text-2); }
   @media (min-width: 1080px) {
-    .ram { grid-template-columns: 7fr 5fr; align-items: stretch; }
+    .ram { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: stretch; }
+    .diagram { grid-column: 1 / span 7; }
+    .term { grid-column: 8 / span 5; }
     .term { display: flex; align-items: center; }
   }
 </style>

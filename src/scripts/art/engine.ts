@@ -19,21 +19,29 @@ export interface ArtOptions {
   moving: () => boolean;
 }
 
-function compile(gl: WebGL2RenderingContext, type: number, src: string) {
-  const s = gl.createShader(type)!;
-  gl.shaderSource(s, src);
-  gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
-  return s;
-}
-
-function program(gl: WebGL2RenderingContext, frag: string) {
+// Compile without blocking: with KHR_parallel_shader_compile the driver works on another thread
+// and we poll for completion, so the page stays responsive while D3D/Metal translate the shaders.
+async function program(gl: WebGL2RenderingContext, frag: string) {
+  const ext = gl.getExtension('KHR_parallel_shader_compile');
+  const shader = (type: number, src: string) => {
+    const s = gl.createShader(type)!;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  };
+  const vs = shader(gl.VERTEX_SHADER, VERT);
+  const fs = shader(gl.FRAGMENT_SHADER, frag);
   const p = gl.createProgram()!;
-  gl.attachShader(p, compile(gl, gl.VERTEX_SHADER, VERT));
-  gl.attachShader(p, compile(gl, gl.FRAGMENT_SHADER, frag));
+  gl.attachShader(p, vs);
+  gl.attachShader(p, fs);
   gl.bindAttribLocation(p, 0, 'aPos');
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link');
+  if (ext) {
+    while (!gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 40));
+  }
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    throw new Error(gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs) || gl.getProgramInfoLog(p) || 'link');
+  }
   const loc = new Map<string, WebGLUniformLocation | null>();
   return { p, u: (n: string) => (loc.has(n) ? loc.get(n)! : (loc.set(n, gl.getUniformLocation(p, n)), loc.get(n)!)) };
 }
@@ -52,9 +60,15 @@ function texture(gl: WebGL2RenderingContext, opts: { mip?: boolean; nearest?: bo
 export async function startArt({ canvas, moving }: ArtOptions) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
   if (!gl) throw new Error('no webgl2');
+  // A software rasteriser can't hold 60fps on a full-screen field; the stills look the same at rest.
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+  if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer)) {
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    throw new Error(`software renderer: ${renderer}`);
+  }
 
-  const cellProg = program(gl, CELL_FRAG);
-  const glyphProg = program(gl, GLYPH_FRAG);
+  const [cellProg, glyphProg] = await Promise.all([program(gl, CELL_FRAG), program(gl, GLYPH_FRAG)]);
 
   const vbo = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
@@ -212,7 +226,7 @@ export async function startArt({ canvas, moving }: ArtOptions) {
     gl.uniform1i(glyphProg.u('uType0'), 3);
     gl.uniform1i(glyphProg.u('uType1'), 4);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-    frameCount++;
+    if (frameCount++ === 0) document.documentElement.classList.add('art-ready');
   };
 
   let raf = 0;
@@ -239,6 +253,5 @@ export async function startArt({ canvas, moving }: ArtOptions) {
   document.fonts.ready.then(() => { drawTypes(); requestFrame(); });
 
   play();
-  (window as unknown as { __art: unknown }).__art = { anchors, frames: () => frameCount };
   return { play, frames: () => frameCount };
 }

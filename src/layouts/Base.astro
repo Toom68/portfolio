@@ -50,11 +50,7 @@ const fontFaces = `
         try { stored = localStorage.getItem('art-motion'); } catch (e) {}
         var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         d.classList.add(stored === 'off' || (stored === null && reduce) ? 'still' : 'live');
-        var c = document.createElement('canvas');
-        var g = null;
-        try { g = window.WebGL2RenderingContext && c.getContext('webgl2'); } catch (e) {}
-        if (g) { var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); }
-        d.classList.add(g ? 'gl' : 'no-gl');
+        d.classList.add('WebGL2RenderingContext' in window ? 'gl' : 'no-gl');
       })();
     </script>
   </head>

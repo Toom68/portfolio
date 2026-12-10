@@ -70,7 +70,9 @@ const guards = [
     .guards { grid-template-columns: 1fr 1fr; column-gap: 32px; }
   }
   @media (min-width: 1080px) {
-    .gate { grid-template-columns: 7fr 5fr; align-items: start; column-gap: var(--gutter); }
+    .gate { grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; column-gap: var(--gutter); }
+    .flow { grid-column: 1 / span 7; }
+    .guards { grid-column: 8 / span 5; }
     .guards { grid-template-columns: 1fr; }
   }
 </style>

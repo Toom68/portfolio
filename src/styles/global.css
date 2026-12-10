@@ -65,7 +65,6 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 
 ::selection { background: var(--amber); color: var(--space); }
-:focus { outline: none; }
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; border-radius: 2px; }
 
 .skip {
@@ -93,9 +92,9 @@ main, footer { position: relative; z-index: 1; }
 html.no-gl [data-art]:not([data-art='type']) {
   background: var(--fallback) center / contain no-repeat;
 }
-/* Glyph-drawn headlines keep real, selectable text; it is only painted when WebGL is off */
-html.gl [data-art='type'] { color: transparent; }
-html.gl [data-art='type']::selection { color: var(--space); background: var(--amber); }
+/* Glyph-drawn headlines keep real, selectable text; the HTML letters go transparent only once the art has drawn them */
+html.art-ready [data-art='type'] { color: transparent; }
+html.art-ready [data-art='type']::selection { color: var(--space); background: var(--amber); }
 
 .wrap { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--margin); }
 .grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gutter); }
@@ -121,3 +120,27 @@ code, .code { font-family: var(--code); font-size: 0.86em; }
   .link:hover { background-size: 0% 1px; background-position: 100% 100%; color: var(--amber); }
 }
 .link:active { color: var(--pink); }
+
+/* One button: light pill that steps up on hover and presses on click */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--space);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  box-shadow: 0 10px 30px -12px rgb(255 179 92 / 0.55);
+  transition: transform 0.18s var(--ease-out), box-shadow 0.25s ease, background-color 0.2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { transform: translateY(-2px); background: #fff; box-shadow: 0 16px 36px -12px rgb(255 179 92 / 0.75); }
+}
+.btn:active { transform: translateY(0) scale(0.97); }
+html.no-gl [data-art]:not([data-art='type']) {
+  -webkit-mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 60%, transparent 100%);
+}

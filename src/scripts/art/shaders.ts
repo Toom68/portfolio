@@ -67,7 +67,7 @@ vec4 orcaAt(vec2 m, float t, float sharpTail, vec3 warm, vec3 cool) {
   float core = pow(h, 3.0);
   float patchW = M.g;
   // dark body lit from inside by spectral light; the white patches burn bright, so it reads as an orca
-  float I = body * (0.13 + 0.22 * diff + 0.55 * rim + 0.3 * core) + patchW * body * 1.25;
+  float I = body * (0.1 + 0.2 * diff + 0.42 * rim + 0.22 * core) * (1.0 - patchW) + patchW * body * 1.5;
   float wander = fbm(s * 3.0 + t * 0.05);
   vec3 c = mix(cool, warm, smoothstep(0.25, 0.85, h + (wander - 0.5) * 0.5));
   c = mix(c, vec3(1.0, 0.43, 0.69), smoothstep(0.72, 0.95, wander) * rim * 0.6);

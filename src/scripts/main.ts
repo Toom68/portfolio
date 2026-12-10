@@ -53,7 +53,7 @@ if (canvas && root.classList.contains('gl')) {
     .then((art) => toggle(art))
     .catch((err) => {
       console.warn('Glyph art unavailable, showing stills.', err);
-      root.classList.remove('gl');
+      root.classList.remove('gl', 'art-ready');
       root.classList.add('no-gl');
     });
 } else {

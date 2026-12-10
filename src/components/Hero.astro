@@ -19,7 +19,7 @@
         I build software with AI coding agents. Devin, Claude Code and Codex write most of the code. I decide what to build, run them in parallel in Orca, and check what they hand back before it ships.
       </p>
       <p class="links">
-        <a class="link" href="mailto:bananasmoothieguy@gmail.com">bananasmoothieguy@gmail.com</a>
+        <a class="btn" href="mailto:bananasmoothieguy@gmail.com">Email me</a>
         <a class="link" href="https://github.com/Toom68">github.com/Toom68</a>
       </p>
     </div>
@@ -58,7 +58,6 @@
     font-size: var(--fs-hero);
     line-height: 0.86;
     letter-spacing: -0.025em;
-    margin-left: -0.04em;
     padding-top: 52vw;
   }
   .br { display: block; }
@@ -69,21 +68,23 @@
     max-width: 38ch;
     text-wrap: pretty;
   }
-  .links { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: var(--fs-sm); color: var(--text-2); }
-  .links a { padding-block: 10px; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; font-size: var(--fs-sm); color: var(--text-2); }
+  .links .link { padding-block: 10px; }
 
   @media (min-width: 720px) {
-    .orca { width: 92vw; left: auto; right: -2vw; top: calc(var(--header-h) + 6svh); }
+    .orca { width: 84vw; left: auto; right: -4vw; top: calc(var(--header-h) + 2svh); }
     .name { padding-top: 0; }
   }
   @media (min-width: 1080px) {
     .orca { width: min(64vw, 1150px); right: 1vw; top: calc(var(--header-h) + 4svh); }
-    .foot {
-      position: absolute;
-      right: var(--margin);
-      bottom: clamp(28px, 5svh, 56px);
-      width: min(34vw, 520px);
+    .inner {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-template-rows: auto 1fr auto;
+      column-gap: var(--gutter);
     }
-    .inner { position: relative; }
+    .meta { grid-column: 1 / span 4; }
+    .name { grid-column: 1 / span 7; grid-row: 3; align-self: end; }
+    .foot { grid-column: 8 / span 5; grid-row: 3; align-self: end; margin: 0; padding-bottom: 0.4em; }
   }
 </style>

@@ -81,7 +81,6 @@ const { id, title, deck, art, src, artLabel, meta, links } = Astro.props;
   }
   .title {
     font-size: var(--fs-title);
-    margin-left: -0.04em;
     text-wrap: balance;
   }
   .deck {
@@ -107,8 +106,8 @@ const { id, title, deck, art, src, artLabel, meta, links } = Astro.props;
     .heading { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; }
     .title { grid-column: 1 / span 8; }
     .deck { grid-column: 9 / span 4; padding-bottom: 0.6em; }
-    .text { grid-column: 1 / span 7; }
-    .aside { grid-column: 9 / span 4; }
+    .text { grid-column: 1 / span 6; }
+    .aside { grid-column: 8 / span 5; }
     .figure { grid-column: 1 / -1; }
   }
 </style>

@@ -7,6 +7,7 @@
     <div class="links">
       <div class="mail">
         <a class="big link" href="mailto:bananasmoothieguy@gmail.com">bananasmoothieguy@gmail.com</a>
+        <a class="btn" href="mailto:bananasmoothieguy@gmail.com">Email me</a>
         <button class="copy" type="button" data-copy="bananasmoothieguy@gmail.com"><span data-copy-label aria-live="polite">Copy email</span></button>
       </div>
       <a class="big link" href="https://github.com/Toom68">github.com/Toom68</a>
@@ -23,15 +24,15 @@
 </footer>
 
 <style>
-  .contact { padding-top: clamp(80px, 12vw, 180px); min-height: 90svh; display: flex; flex-direction: column; justify-content: center; }
+  .contact { padding-top: clamp(80px, 12vw, 180px);  }
   .say {
     font-size: clamp(5.5rem, 22vw, 22rem);
     line-height: 0.86;
     letter-spacing: -0.03em;
-    margin-left: -0.05em;
   }
   .links { margin-top: clamp(28px, 4vw, 56px); display: grid; gap: 14px; justify-items: start; }
-  .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .mail .big { flex-basis: 100%; }
   .big { font-size: clamp(1.3rem, 3vw, 2.6rem); line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }
   .copy {
     min-height: 44px;
