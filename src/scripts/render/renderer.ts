@@ -37,7 +37,8 @@ async function compile(gl: WebGL2RenderingContext, vs: string, fs: string) {
   gl.bindAttribLocation(p, 0, 'aPos');
   gl.linkProgram(p);
   if (ext) {
-    while (!gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) {
+    const until = performance.now() + 8000;
+    while (!gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR) && performance.now() < until) {
       await new Promise((r) => setTimeout(r, 32));
     }
   }
@@ -83,7 +84,7 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
   const [code] = await Promise.all([
     fetch('/glyphs/code.txt').then((r) => r.text()),
     document.fonts.load('10px "Fragment Mono"'),
-    document.fonts.load('600 100px "Instrument Sans"'),
+    document.fonts.load('850 100px "Archivo"'),
   ]);
 
   // The hero only needs the first object, so a one-object program starts drawing quickly while
@@ -155,7 +156,8 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
     for (const t of types) {
       const cs = getComputedStyle(t.el);
       t.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-      t.stretch = Number.parseFloat(cs.fontStretch) <= 80 ? 'condensed' : 'normal';
+      const st = Number.parseFloat(cs.fontStretch);
+      t.stretch = st <= 63 ? 'extra-condensed' : st <= 76 ? 'condensed' : st <= 88 ? 'semi-condensed' : 'normal';
       t.spacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
       mctx.font = t.font;
       mctx.fontStretch = t.stretch;
@@ -230,8 +232,15 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
     const a = c[i];
     const b = c[Math.min(i + 1, c.length - 1)];
     const t = b === a || b.y === a.y ? 0 : (vc - a.y) / (b.y - a.y);
-    const m = Math.max(0, Math.min(1, smooth(0.32, 0.68, t)));
+    const sm = Math.max(0, Math.min(1, smooth(0.32, 0.68, t)));
+    // with reduced motion the object snaps from one project to the next instead of morphing
+    const m = opts.reduced ? (sm < 0.5 ? 0 : 1) : sm;
     if (forced !== null) return { x: c[0].x, y: c[0].y, rad: c[0].rad, A: forced, B: forced, mix: 0 };
+    // stacked layouts put text between the slots, so the object stays inside the nearest slot instead of travelling
+    if (vw < 1024) {
+      const n = c.reduce((best, s) => (Math.abs(s.y - vc) < Math.abs(best.y - vc) ? s : best), c[0]);
+      return { x: n.x, y: n.y, rad: n.rad, A: n.obj, B: n.obj, mix: 0 };
+    }
     return {
       x: a.x + (b.x - a.x) * m,
       y: a.y + (b.y - a.y) * m,

@@ -1,0 +1,7 @@
+[
+  { "check": "heading-scale", "target": "h2#work-title", "reason": "The brief makes the section headings the memorable part: Work, Lab and Index are drawn as giant code-art words on purpose, larger than the h1." },
+  { "check": "moment-none", "target": "(the page)", "reason": "The page's moment is the brief's own: one WebGL glyph object that morphs from project to project as you scroll. The kit's dealt moments would compete with it." },
+  { "check": "hero-enter", "target": "section#top", "reason": "The hero enters on load through the renderer: the headline dissolves in out of source-code characters and the object fades up. No data-enter layer is needed on top." },
+  { "check": "copy-headings", "target": "h2#work-title", "reason": "Work, Lab, Index and the project names are the client's approved section names on a personal portfolio; the brief says keep the copy." },
+  { "check": "split-pair", "target": "article#council", "reason": "The object column is sticky by design so the glyph object stays on screen while the project text scrolls past it; top-aligning it would break the morph." }
+]

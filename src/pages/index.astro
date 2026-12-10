@@ -18,9 +18,7 @@ const email = 'bananasmoothieguy@gmail.com';
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
       <canvas class="field" data-field aria-hidden="true"></canvas>
-      <div class="field__fallback" aria-hidden="true">
-        <img src="/glyphs/fallback.png" alt="" width="662" height="662" decoding="async" fetchpriority="low" />
-      </div>
+      <img class="field__fallback" src="/glyphs/fallback.png" alt="" width="662" height="662" decoding="async" fetchpriority="low" />
       <div class="hero__in wrap grid">
         <div class="hero__slot slot" data-obj="0" role="img" aria-label="A cluster of agents orbiting one centre, drawn with characters from the Orca host code of Multiagent Council."></div>
         <div class="hero__intro">
@@ -147,9 +145,11 @@ const email = 'bananasmoothieguy@gmail.com';
       </div>
     </section>
   </main>
-  <footer class="foot wrap">
-    <p>Thomas Maynard, 2026. Built in Astro by AI agents from my brief.</p>
-    <p>The objects are rendered live in WebGL from real source in my public repos.</p>
+  <footer class="foot closing">
+    <div class="foot__in wrap">
+      <p>Thomas Maynard, 2026. Built in Astro by AI agents from my brief.</p>
+      <p>The objects are rendered live in WebGL from real source in my public repos.</p>
+    </div>
   </footer>
   <Palette />
 </Base>
@@ -159,7 +159,7 @@ const email = 'bananasmoothieguy@gmail.com';
   .hero__in {
     min-height: 100svh;
     padding-top: calc(var(--bar-h) + 1.5rem);
-    padding-bottom: clamp(2rem, 5vh, 3.5rem);
+    padding-bottom: clamp(2rem, 9vh, 5.5rem);
     grid-template-rows: auto auto auto;
     align-content: start;
     row-gap: 1.5rem;
@@ -168,7 +168,7 @@ const email = 'bananasmoothieguy@gmail.com';
   .hero__slot {
     grid-column: 1 / -1;
     grid-row: 1;
-    width: min(100%, 26rem);
+    width: min(68%, 20rem);
     justify-self: center;
   }
 
@@ -180,7 +180,7 @@ const email = 'bananasmoothieguy@gmail.com';
 
   @media (max-width: 639px) {
     :global(.hero__title) {
-      font-size: 16.5vw;
+      font-size: 19vw;
     }
   }
 
@@ -361,6 +361,9 @@ const email = 'bananasmoothieguy@gmail.com';
   }
 
   .idx__name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font-size: clamp(1.3rem, 1rem + 1vw, 1.8rem);
     font-weight: 600;
     font-stretch: 80%;
@@ -427,14 +430,14 @@ const email = 'bananasmoothieguy@gmail.com';
 
   :global(.contact__title) {
     grid-column: 1 / -1;
-    font-size: clamp(2.8rem, 0.8rem + 7.4vw, 9rem);
+    font-size: clamp(3.2rem, 0.8rem + 8.8vw, 10.5rem);
     line-height: 0.88;
     max-width: 14ch;
   }
 
   .contact__text {
     grid-column: 1 / -1;
-    max-width: 40rem;
+    max-width: 48rem;
     color: var(--fg-2);
   }
 
@@ -442,7 +445,7 @@ const email = 'bananasmoothieguy@gmail.com';
     display: inline-block;
     margin-top: 2rem;
     color: var(--fg);
-    font-size: clamp(1.6rem, 0.8rem + 3.2vw, 3.6rem);
+    font-size: clamp(1.45rem, 0.5rem + 3.6vw, 3.4rem);
     font-weight: 600;
     font-stretch: 78%;
     letter-spacing: -0.02em;
@@ -493,7 +496,7 @@ const email = 'bananasmoothieguy@gmail.com';
 
   @media (min-width: 1024px) {
     .contact__text {
-      grid-column: 1 / span 6;
+      grid-column: 1 / span 7;
     }
 
     .contact__stage {
@@ -507,7 +510,7 @@ const email = 'bananasmoothieguy@gmail.com';
     }
   }
 
-  .foot {
+  .foot__in {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;

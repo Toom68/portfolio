@@ -1,10 +1,10 @@
 @font-face {
-  font-family: 'Instrument Sans';
+  font-family: 'Archivo';
   font-style: normal;
   font-display: swap;
-  font-weight: 400 700;
-  font-stretch: 75% 100%;
-  src: url('/fonts/instrument-sans.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  src: url('/fonts/archivo.woff2') format('woff2-variations');
 }
 
 @font-face {
@@ -23,11 +23,11 @@
   --line: rgb(255 255 255 / 0.16);
   --line-2: rgb(255 255 255 / 0.32);
 
-  --sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Fragment Mono', ui-monospace, Menlo, Consolas, monospace;
 
-  --t-hero: clamp(3.3rem, 0.6rem + 11.2vw, 13.5rem);
-  --t-word: clamp(6.5rem, 1rem + 25vw, 26rem);
+  --t-hero: clamp(4rem, 0.8rem + 13.2vw, 15.5rem);
+  --t-word: clamp(8.5rem, 2rem + 28vw, 28rem);
   --t-title: clamp(2.4rem, 1.3rem + 3.4vw, 4.6rem);
   --t-lede: clamp(1.15rem, 1rem + 0.5vw, 1.45rem);
   --t-body: 1.0625rem;
@@ -132,9 +132,9 @@ button {
 }
 
 .skip {
-  position: fixed;
-  top: 0.75rem;
-  left: 0.75rem;
+  position: absolute;
+  top: 0.5rem;
+  left: 0;
   z-index: 100;
   padding: 0.7rem 1rem;
   background: #fff;
@@ -157,17 +157,15 @@ button {
   pointer-events: none;
 }
 
+.hero {
+  position: relative;
+}
+
 .field__fallback {
   position: absolute;
-  inset: 0 0 auto;
-  height: 100svh;
   z-index: -1;
   display: none;
   pointer-events: none;
-}
-
-.field__fallback img {
-  position: absolute;
   top: calc(var(--bar-h) + 1.5rem);
   left: 50%;
   width: min(80vw, 26rem);
@@ -176,7 +174,7 @@ button {
 }
 
 @media (min-width: 1024px) {
-  .field__fallback img {
+  .field__fallback {
     top: 50%;
     left: auto;
     right: var(--margin);
@@ -213,8 +211,8 @@ main,
 
 /* headings drawn as code: the HTML stays for reading, selecting and assistive tech */
 .gtype {
-  font-weight: 600;
-  font-stretch: 75%;
+  font-weight: 850;
+  font-stretch: 62.5%;
   letter-spacing: -0.01em;
   line-height: 0.86;
 }
@@ -291,6 +289,29 @@ main,
 
 .no-js .rv {
   opacity: 1;
+}
+
+/* forced colours and print get the plain text headings, not the drawn ones */
+@media (forced-colors: active) {
+  .field {
+    display: none;
+  }
+
+  .gl-on .gtype {
+    color: CanvasText;
+  }
+}
+
+@media print {
+  .field,
+  .field__fallback,
+  .bar {
+    display: none;
+  }
+
+  .gl-on .gtype {
+    color: inherit;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

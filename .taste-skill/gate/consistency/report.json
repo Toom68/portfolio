@@ -1,35 +1,25 @@
 {
  "page": "C:\\Users\\tomy\\orca\\workspaces\\project-portfolio\\portfolio-instrument\\dist\\index.html",
- "url": "http://127.0.0.1:5201/index.html",
- "at": "2026-12-10T14:48:08.874Z",
+ "url": "http://127.0.0.1:5200/index.html",
+ "at": "2026-12-10T14:57:59.364Z",
  "out": "C:\\Users\\tomy\\orca\\workspaces\\project-portfolio\\portfolio-instrument\\.taste-skill\\gate\\consistency",
  "widths": [
   {
    "width": 1440,
    "height": 900,
    "screens": 13,
-   "held": 1,
+   "held": 2,
    "errors": [],
    "findings": [
     {
      "check": "scroll-reveal",
      "sev": "FAIL",
      "sel": "article#cadence > div.proj__in.wrap > div.proj__text > div.seqwrap",
-     "text": "Play the demo beat 104 bpm step 07 Kick Snare Ha",
-     "msg": "starts \"background-color\" (0.1 s) the moment it is scrolled into view (an IntersectionObserver) on button.cell.cell--beat:nth-of-type(1)",
+     "text": "Play the demo beat 104 bpm step 01 Kick Snare Ha",
+     "msg": "starts \"color\" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on button.seq__play",
      "stop": 6,
-     "crop": "1440-14-scroll-reveal.jpg",
+     "crop": "1440-11-scroll-reveal.jpg",
      "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view"
-    },
-    {
-     "check": "cta",
-     "sev": "FAIL",
-     "sel": "section#top",
-     "text": "",
-     "msg": "the hero has no button (the nav's does not count)",
-     "stop": 0,
-     "crop": "1440-01-cta.jpg",
-     "fix": "add the action: a button in the hero, one on every priced item, one in the closing section"
     },
     {
      "check": "copy-headings",
@@ -38,7 +28,7 @@
      "text": "Work",
      "msg": "\"Work\" names no product, part, place or section (9 headings like it; at most one brand line per page) (and 8 more like it: \"Multiagent Council\", \"auto-job-hire-mcp\", \"Cadence\", \"Lab\", ...)",
      "stop": 1,
-     "crop": "1440-06-copy-headings.jpg",
+     "crop": "1440-05-copy-headings.jpg",
      "fix": "name the thing in every heading: the product, a part, the place or a section noun"
     },
     {
@@ -48,7 +38,7 @@
      "text": "Work",
      "msg": "an h2 at 376px, as large as the h1 (170.9px) or larger (and 2 more like it: \"Lab\", \"Index\")",
      "stop": 1,
-     "crop": "1440-07-heading-scale.jpg",
+     "crop": "1440-06-heading-scale.jpg",
      "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
     },
     {
@@ -58,27 +48,17 @@
      "text": "Work",
      "msg": "h2 headings in 2 sizes, 119.4px (\"I'm looking for an inter\") to 376px (x3.15)",
      "stop": 1,
-     "crop": "1440-08-heading-scale.jpg",
-     "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
-    },
-    {
-     "check": "heading-scale",
-     "sev": "FAIL",
-     "sel": "h3#council-title",
-     "text": "Multiagent Council",
-     "msg": "h3 headings in 2 sizes, 44.8px (\"Can AI pay for itself?\") to 69.8px (x1.56)",
-     "stop": 2,
-     "crop": "1440-11-heading-scale.jpg",
+     "crop": "1440-07-heading-scale.jpg",
      "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
     },
     {
      "check": "off-grid",
      "sev": "FAIL",
-     "sel": "div.proj__text > ul.proj__links > li:nth-of-type(2) > a.link",
-     "text": "ram-borrower",
-     "stop": 3,
-     "msg": "left edge at 117px, 5px off a common edge of its section at 122px (9 elements); 2 more in this section off the grid too (span.seq__meta:nth-of-type(1) at 254px, a.link at 228px)",
-     "crop": "1440-13-off-grid.jpg",
+     "sel": "div.seqwrap > div.seq > div.seq__bar > span.seq__meta:nth-of-type(1)",
+     "text": "104 bpm",
+     "stop": 6,
+     "msg": "left edge at 268.5px, 12.5px off a common edge of its section at 281px (5 elements, like button.cell:nth-of-type(6)); 1 more in this section off the grid too (a.link at 242px)",
+     "crop": "1440-12-off-grid.jpg",
      "fix": "move it onto the page margin, or the column edge its section uses"
     },
     {
@@ -87,28 +67,9 @@
      "sel": "div.more__text > ul.idx > li.idx__row:nth-of-type(1) > span.idx__stack",
      "text": "Python",
      "stop": 10,
-     "msg": "left edge at 542.5px, 4.5px off a common edge of its section at 547px (3 elements, like span.idx__stack); 1 more in this section off the grid too (span.idx__stack at 543px)",
-     "crop": "1440-19-off-grid.jpg",
+     "msg": "left edge at 545px, 4px off a common edge of its section at 549px (3 elements, like span.idx__stack)",
+     "crop": "1440-17-off-grid.jpg",
      "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "section-gaps",
-     "sev": "FAIL",
-     "sel": "section#top / section#work",
-     "text": "",
-     "stop": 1,
-     "msg": "49px between these sections, -77% against the median 213px",
-     "crop": "1440-09-section-gaps.jpg",
-     "fix": "use one gap between sections (all within 25% of each other)"
-    },
-    {
-     "check": "focus-ring",
-     "sev": "FAIL",
-     "sel": "[tabindex=\"-1\"]:focus",
-     "text": "",
-     "msg": "\"[tabindex=\"-1\"]:focus\" in the page removes the focus outline and sets nothing in its place",
-     "stop": null,
-     "fix": "keep the kit's :focus-visible ring, or put a change of the same strength (a 2px line in --action) in the rule that removes it"
     },
     {
      "check": "nav",
@@ -116,9 +77,9 @@
      "sel": "header.bar > div.bar__in.wrap > button.bar__jump",
      "text": "/",
      "stop": 0,
-     "msg": "the nav is lopsided: its last item ends 9px inside the content's edge (1389px), while its first starts on the other edge",
+     "msg": "the nav is lopsided: its last item ends 8px inside the content's edge (1374px), while its first starts on the other edge",
      "fix": "start the nav's first item and end its last on the content's two edges",
-     "crop": "1440-02-nav.jpg"
+     "crop": "1440-01-nav.jpg"
     },
     {
      "check": "pinned",
@@ -127,6 +88,16 @@
      "text": "cadence/src/audio/voice.rs",
      "stop": 13,
      "msg": "held on screen for 0.7 screens of scroll (position: sticky) while the page moves on (a narrow sticky column)",
+     "crop": "1440-21-pinned.jpg",
+     "fix": "let the section scroll with the page"
+    },
+    {
+     "check": "pinned",
+     "sev": "WARN",
+     "sel": "section#lab > div.lab__in.wrap > div.lab__stage",
+     "text": "",
+     "stop": 14,
+     "msg": "held on screen for 0.3 screens of scroll (position: sticky) while the page moves on (a narrow sticky column)",
      "crop": "1440-22-pinned.jpg",
      "fix": "let the section scroll with the page"
     },
@@ -137,7 +108,7 @@
      "text": "Work",
      "msg": "pictures, effects and mocks cover 24% of this section; a feature section needs a visual (about 25% or more)",
      "stop": 2,
-     "crop": "1440-12-no-visual.jpg",
+     "crop": "1440-10-no-visual.jpg",
      "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
     },
     {
@@ -145,9 +116,9 @@
      "sev": "WARN",
      "sel": "section#lab",
      "text": "Lab",
-     "msg": "pictures, effects and mocks cover 18% of this section; a feature section needs a visual (about 25% or more)",
-     "stop": 8,
-     "crop": "1440-17-no-visual.jpg",
+     "msg": "pictures, effects and mocks cover 16% of this section; a feature section needs a visual (about 25% or more)",
+     "stop": 9,
+     "crop": "1440-15-no-visual.jpg",
      "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
     },
     {
@@ -157,7 +128,7 @@
      "text": "Index",
      "msg": "pictures, effects and mocks cover 18% of this section; a feature section needs a visual (about 25% or more)",
      "stop": 10,
-     "crop": "1440-20-no-visual.jpg",
+     "crop": "1440-18-no-visual.jpg",
      "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
     },
     {
@@ -175,8 +146,8 @@
      "sel": "div.proj__text > dl.proj__spec > div:nth-of-type(1) > dd",
      "text": "~8,000",
      "stop": 7,
-     "msg": "two common left edges of one section 12px apart: 163px (4 elements, like this one) and 151px (5)",
-     "crop": "1440-16-off-grid.jpg",
+     "msg": "two common left edges of one section 12px apart: 177px (4 elements, like this one) and 165px (5)",
+     "crop": "1440-14-off-grid.jpg",
      "fix": "move it onto the page margin, or the column edge its section uses"
     },
     {
@@ -185,8 +156,8 @@
      "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell:nth-of-type(3)",
      "text": "",
      "stop": 6,
-     "msg": "two common left edges of one section 10px apart: 181px (5 elements, like this one) and 171px (8)",
-     "crop": "1440-15-off-grid.jpg",
+     "msg": "two common left edges of one section 9px apart: 194px (5 elements, like this one) and 185px (8)",
+     "crop": "1440-13-off-grid.jpg",
      "fix": "move it onto the page margin, or the column edge its section uses"
     },
     {
@@ -195,9 +166,29 @@
      "sel": "div.work__intro > ul.work__toc > li:nth-of-type(2) > a.link",
      "text": "Orca skills",
      "stop": 1,
-     "msg": "left edge at 223.5px, 12.5px off a common edge of its section at 211px (5 elements, none of them near it); 3 more in this section off the grid too (a.link at 326px, a.link at 498px, a.link at 251.5px)",
-     "crop": "1440-10-off-grid.jpg",
+     "msg": "left edge at 238px, 14px off a common edge of its section at 252px (5 elements, none of them near it); 8 more in this section off the grid too (a.link at 340.5px, a.link at 131.5px, a.link at 266px, dd at 138px, ...)",
+     "crop": "1440-08-off-grid.jpg",
      "fix": "move it onto the page margin, or the column edge its section uses"
+    },
+    {
+     "check": "off-grid",
+     "sev": "WARN",
+     "sel": "div.more__text > ul.idx > li.idx__row:nth-of-type(4) > span.idx__stack",
+     "text": "SwiftUI",
+     "stop": 11,
+     "msg": "left edge at 545.5px, 3.5px off a common edge of its section at 549px (3 elements, like span.idx__stack)",
+     "crop": "1440-19-off-grid.jpg",
+     "fix": "move it onto the page margin, or the column edge its section uses"
+    },
+    {
+     "check": "section-gaps",
+     "sev": "WARN",
+     "sel": "section#top / section#work",
+     "text": "",
+     "stop": 1,
+     "msg": "94px between these sections, -56% against the median 213px",
+     "crop": "1440-09-section-gaps.jpg",
+     "fix": "use one gap between sections (all within 25% of each other)"
     },
     {
      "check": "section-gaps",
@@ -206,7 +197,7 @@
      "text": "",
      "stop": 9,
      "msg": "154px between these sections, -28% against the median 213px",
-     "crop": "1440-18-section-gaps.jpg",
+     "crop": "1440-16-section-gaps.jpg",
      "fix": "use one gap between sections (all within 25% of each other)"
     },
     {
@@ -216,7 +207,7 @@
      "text": "",
      "stop": 11,
      "msg": "267px between these sections, +25% against the median 213px",
-     "crop": "1440-21-section-gaps.jpg",
+     "crop": "1440-20-section-gaps.jpg",
      "fix": "use one gap between sections (all within 25% of each other)"
     },
     {
@@ -226,7 +217,7 @@
      "text": "",
      "stop": 0,
      "msg": "the nav's links and actions use 2 type families (Instrument Sans, Fragment Mono)",
-     "crop": "1440-03-nav-family.jpg",
+     "crop": "1440-02-nav-family.jpg",
      "fix": "keep one nav on every screen: the same bar, fill, links and type"
     },
     {
@@ -236,7 +227,7 @@
      "text": "Contact",
      "msg": "\"Contact\" opens a section headed \"I'm looking for an internship at an AI company.\"",
      "stop": 0,
-     "crop": "1440-04-nav-labels.jpg",
+     "crop": "1440-03-nav-labels.jpg",
      "fix": "name each nav link after the heading of the section it opens"
     },
     {
@@ -247,7 +238,7 @@
      "msg": "the hero does not enter on load: no data-enter on the hero and no head line setting html.m-enter (motion.md, The hero's entrance)",
      "fix": "put data-enter on the hero <section> and keep the head line from starter.html that sets html.m-enter",
      "stop": 0,
-     "crop": "1440-05-hero-enter.jpg"
+     "crop": "1440-04-hero-enter.jpg"
     },
     {
      "check": "moment-none",
@@ -270,54 +261,26 @@
     {
      "check": "gl-fallback",
      "sev": "FAIL",
-     "sel": "",
-     "text": "Skip to content Thomas Maynard Work Lab Index Co",
-     "msg": "with its shader rejected (as a strict GPU rejects a reserved word) the WebGL picture shows only its ground (100% one colour, #000000): it needs a still fallback picture",
+     "sel": "section#top",
+     "text": "I run AI agents. I check their work.",
+     "msg": "with its shader rejected (as a strict GPU rejects a reserved word) the WebGL picture shows only its ground (99% one colour, #000000): it needs a still fallback picture",
      "crop": "1440-gl-01-gl-fallback.jpg",
      "fix": "give the WebGL piece a still fallback (a picture or a CSS ground) that shows when its shader fails to compile or link"
-    },
-    {
-     "check": "hero-screen",
-     "sev": "FAIL",
-     "sel": "h1#hero-title > span.gline:nth-of-type(2) > span.gw:nth-of-type(1)",
-     "text": "I",
-     "msg": "\"I\" ends at 894px, below the hero's content line at 876px (the 900px screen less 24px) (SR-1)",
-     "fix": "keep the hero's content between the nav and 24px above the fold (and the action bar): shorten the picture or the text; a docked strip 96px at most",
-     "rule": "SR-1 T4",
-     "crop": "1440-rhythm-01-hero-screen.jpg"
-    },
-    {
-     "check": "hero-screen",
-     "sev": "FAIL",
-     "sel": "h1#hero-title > span.gline:nth-of-type(2) > span.gw:nth-of-type(2)",
-     "text": "check",
-     "msg": "\"check\" ends at 894px, below the hero's content line at 876px (the 900px screen less 24px) (SR-1)",
-     "fix": "keep the hero's content between the nav and 24px above the fold (and the action bar): shorten the picture or the text; a docked strip 96px at most",
-     "rule": "SR-1 T4"
-    },
-    {
-     "check": "hero-screen",
-     "sev": "FAIL",
-     "sel": "h1#hero-title > span.gline:nth-of-type(2) > span.gw:nth-of-type(3)",
-     "text": "their",
-     "msg": "\"their\" ends at 894px, below the hero's content line at 876px (the 900px screen less 24px) (and 1 more like it: \"work.\") (SR-1)",
-     "fix": "keep the hero's content between the nav and 24px above the fold (and the action bar): shorten the picture or the text; a docked strip 96px at most",
-     "rule": "SR-1 T4"
     },
     {
      "check": "section-height",
      "sev": "FAIL",
      "sel": "section#work",
-     "text": "WorkFive projects, all public on GitHub.",
-     "msg": "the section is 5478px tall (6.1 screens), 3678px over two screens (1800px): every section after the hero is one screen or two, 2px either way (SR-2)",
+     "text": "WorkRunning that many agents at once is ",
+     "msg": "the section is 5561px tall (6.2 screens), 3761px over two screens (1800px): every section after the hero is one screen or two, 2px either way (SR-2)",
      "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
      "rule": "SR-2 T-height",
-     "crop": "1440-rhythm-02-section-height.jpg"
+     "crop": "1440-rhythm-01-section-height.jpg"
     },
     {
      "check": "section-height",
      "sev": "FAIL",
-     "sel": "footer.foot.wrap",
+     "sel": "footer.foot.closing",
      "text": "Thomas Maynard, 2026. Built in Astro by ",
      "msg": "the section is 87px tall (0.1 screens), 813px short of one screen (900px): every section after the hero is one screen or two, 2px either way (SR-2)",
      "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
@@ -326,43 +289,43 @@
     {
      "check": "section-height",
      "sev": "FAIL",
-     "sel": "section#more",
-     "text": "IndexSmaller and earlier projects.Stancz",
-     "msg": "the section is 1121px tall (1.2 screens), 221px over one screen (900px): every section after the hero is one screen or two, 2px either way (and 2 more like it: \"LabExperiments I'm runni\", \"I'm looking for an inter\") (SR-2)",
+     "sel": "section#lab",
+     "text": "LabExperiments I'm running now. The repo",
+     "msg": "the section is 1239px tall (1.4 screens), 339px over one screen (900px): every section after the hero is one screen or two, 2px either way (and 2 more like it: \"IndexSmaller and earlier\", \"I'm looking for an inter\") (SR-2)",
      "fix": "set the section to one screen or two (height: calc(var(--h,1) * 100vh), --h 1 or 2) and cut or split its content to fit",
      "rule": "SR-2 T-height"
     },
     {
      "check": "section-height",
      "sev": "FAIL",
-     "sel": "section#contact",
-     "text": "I'm looking for an internship at an AI c",
-     "msg": "the section starts at 8618px, 382px above the screen grid (10 x 900px): sections start on whole screens (SR-2)",
-     "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
-     "rule": "SR-2 T-grid"
-    },
-    {
-     "check": "section-height",
-     "sev": "FAIL",
      "sel": "section#more",
      "text": "IndexSmaller and earlier projects.Stancz",
-     "msg": "the section starts at 7497px, 297px below the screen grid (8 x 900px): sections start on whole screens (SR-2)",
+     "msg": "the section starts at 7699px, 401px above the screen grid (9 x 900px): sections start on whole screens (SR-2)",
      "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
      "rule": "SR-2 T-grid"
     },
     {
      "check": "section-height",
      "sev": "FAIL",
-     "sel": "footer.foot.wrap",
-     "text": "Thomas Maynard, 2026. Built in Astro by ",
-     "msg": "the section starts at 9638px, 262px above the screen grid (11 x 900px): sections start on whole screens (and 1 more like it: \"LabExperiments I'm runni\") (SR-2)",
+     "sel": "section#contact",
+     "text": "I'm looking for an internship at an AI c",
+     "msg": "the section starts at 8820px, 180px above the screen grid (10 x 900px): sections start on whole screens (SR-2)",
      "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
      "rule": "SR-2 T-grid"
     },
     {
      "check": "section-height",
      "sev": "FAIL",
-     "sel": "footer.foot.wrap",
+     "sel": "section#lab",
+     "text": "LabExperiments I'm running now. The repo",
+     "msg": "the section starts at 6461px, 161px below the screen grid (7 x 900px): sections start on whole screens (and 1 more like it: \"Thomas Maynard, 2026. Bu\") (SR-2)",
+     "fix": "make every section above it exactly one or two screens tall, so this one starts on a whole screen",
+     "rule": "SR-2 T-grid"
+    },
+    {
+     "check": "section-height",
+     "sev": "FAIL",
+     "sel": "footer.foot.closing",
      "text": "Thomas Maynard, 2026. Built in Astro by ",
      "msg": "the section's content does not fit it: its lowest content ends 53px below its top, past 15px (the section less 72px of bottom padding) (SR-2)",
      "fix": "fit the content above the section's bottom padding (--padb), or make it two screens (.g2) in two groups",
@@ -382,10 +345,19 @@
      "sev": "FAIL",
      "sel": "section#work / section#lab",
      "text": "",
-     "msg": "4979px of air between the content of these two sections: 128-480px (64-600px WARN) (every gap out of the band at 1440px, top to bottom: 4979px after \"WorkFive projects, a\", 660px after \"LabExperiments I'm r\", 760px after \"IndexSmaller and ear\") (SR-3)",
+     "msg": "4967px of air between the content of these two sections: 128-480px (64-600px WARN) (every gap out of the band at 1440px, top to bottom: 4967px after \"WorkRunning that man\", 780px after \"LabExperiments I'm r\", 760px after \"IndexSmaller and ear\") (SR-3)",
      "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
      "rule": "SR-3 T-gap",
-     "crop": "1440-rhythm-03-section-air.jpg"
+     "crop": "1440-rhythm-02-section-air.jpg"
+    },
+    {
+     "check": "section-air",
+     "sev": "FAIL",
+     "sel": "section#lab / section#more",
+     "text": "",
+     "msg": "780px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
+     "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
+     "rule": "SR-3 T-gap"
     },
     {
      "check": "section-air",
@@ -399,18 +371,18 @@
     {
      "check": "section-air",
      "sev": "FAIL",
-     "sel": "section#lab / section#more",
-     "text": "",
-     "msg": "660px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)",
-     "fix": "keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)",
-     "rule": "SR-3 T-gap"
+     "sel": "section#work",
+     "text": "WorkRunning that many agents at once is ",
+     "msg": "the content fills 10.6% of the section's height (594 of 5561px): 55% or more (40% WARN) (SR-3)",
+     "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+     "rule": "SR-3 T-fill"
     },
     {
      "check": "section-air",
      "sev": "FAIL",
-     "sel": "section#work",
-     "text": "WorkFive projects, all public on GitHub.",
-     "msg": "the content fills 9.1% of the section's height (499 of 5478px): 55% or more (40% WARN) (SR-3)",
+     "sel": "section#lab",
+     "text": "LabExperiments I'm running now. The repo",
+     "msg": "the content fills 37% of the section's height (459 of 1239px): 55% or more (40% WARN) (SR-3)",
      "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
      "rule": "SR-3 T-fill"
     },
@@ -424,112 +396,103 @@
      "rule": "SR-3 T-fill"
     },
     {
-     "check": "section-air",
-     "sev": "WARN",
-     "sel": "section#lab",
-     "text": "LabExperiments I'm running now. The repo",
-     "msg": "the content fills 41% of the section's height (459 of 1119px): 55% or more (40% WARN) (SR-3)",
-     "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
-     "rule": "SR-3 T-fill"
+     "check": "one-section",
+     "sev": "FAIL",
+     "sel": "section#more",
+     "text": "IndexSmaller and earlier projects.Stancz",
+     "msg": "the screen at scroll 7200px (stride 8) shows 401px of section 4 and the content of 2 sections, over 24px each beside section 3: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+     "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+     "rule": "SR-4 T-views",
+     "crop": "1440-rhythm-03-one-section.jpg"
     },
     {
      "check": "one-section",
      "sev": "FAIL",
      "sel": "section#contact",
      "text": "I'm looking for an internship at an AI c",
-     "msg": "the screen at scroll 8100px (stride 9) shows 382px of section 5 and the content of 2 sections, over 24px each beside section 4: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
-     "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
-     "rule": "SR-4 T-views",
-     "crop": "1440-rhythm-04-one-section.jpg"
-    },
-    {
-     "check": "one-section",
-     "sev": "FAIL",
-     "sel": "section#lab",
-     "text": "LabExperiments I'm running now. The repo",
-     "msg": "the screen at scroll 7200px (stride 8) shows 241px of section 3 and the content of 2 sections, over 24px each beside section 4: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+     "msg": "the screen at scroll 8100px (stride 9) shows 180px of section 5 and the content of 2 sections, over 24px each beside section 4: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
      "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
      "rule": "SR-4 T-views"
     },
     {
      "check": "one-section",
-     "sev": "FAIL",
-     "sel": "footer.foot.wrap",
-     "text": "Thomas Maynard, 2026. Built in Astro by ",
-     "msg": "the screen at scroll 8825px (the top of section 6) shows 87px of section 6 beside section 5: a screen shows one section (another may peek 8px, 24px WARN) (and 1 more like it: scroll 6300px) (SR-4)",
-     "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
-     "rule": "SR-4 T-views"
-    },
-    {
-     "check": "container-edges",
-     "sev": "FAIL",
-     "sel": "header.bar",
-     "text": "Thomas MaynardWorkLabIndexContact/",
-     "msg": "the nav's content runs 0px from the left and 0px from the right: the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
-     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
-     "rule": "SR-6 T1-margins",
-     "crop": "1440-rhythm-05-container-edges.jpg"
-    },
-    {
-     "check": "container-edges",
-     "sev": "FAIL",
-     "sel": "section#top",
-     "text": "Thomas Maynard, 15, Brisbane. Looking fo",
-     "msg": "the content of section 1 runs 0px from the left and 0px from the right: the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (SR-6)",
-     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
-     "rule": "SR-6 T1-margins"
-    },
-    {
-     "check": "container-edges",
      "sev": "FAIL",
      "sel": "section#work",
-     "text": "WorkFive projects, all public on GitHub.",
-     "msg": "the content of section 2 runs 0px from the left and 0px from the right: the margin is 64-120px at 1440px (one container, equal margins, 2px either way) (and 5 more like it: \"LabExperiments I'm runni\", \"IndexSmaller and earlier\", \"I'm looking for an inter\") (SR-6)",
-     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
-     "rule": "SR-6 T1-margins"
-    },
-    {
-     "check": "container-edges",
-     "sev": "FAIL",
-     "sel": "a.skip",
-     "text": "Skip to content",
-     "msg": "a <a> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
-     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
-     "rule": "SR-6 T1-structure"
-    },
-    {
-     "check": "container-edges",
-     "sev": "FAIL",
-     "sel": "div.field__fallback",
-     "text": "",
-     "msg": "a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
-     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
-     "rule": "SR-6 T1-structure"
+     "text": "WorkRunning that many agents at once is ",
+     "msg": "the screen at scroll 6300px (stride 7) shows 105px of section 2 beside section 3: a screen shows one section (another may peek 8px, 24px WARN) (and 2 more like it: scroll 9028px, scroll 9000px) (SR-4)",
+     "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+     "rule": "SR-4 T-views"
     },
     {
      "check": "container-edges",
      "sev": "FAIL",
      "sel": "header.bar",
-     "text": "Thomas MaynardWorkLabIndexContact/",
-     "msg": "a <header> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (and 7 more like it: \"Thomas Maynard, 2026. Bu\", \"Thomas Maynard, 15, Bris\", \"WorkFive projects, all p\") (SR-6)",
+     "text": "Skip to contentThomas MaynardWorkLabInde",
+     "msg": "the nav's first box starts at 66px and its last ends at 1384px, not on its .wrap at 66-1374px (SR-6)",
+     "fix": "use one container on every section and the nav (.wrap): one margin left and right, 64-120px on a desktop, 16-24px on a phone",
+     "rule": "SR-6 T1-margins",
+     "crop": "1440-rhythm-04-container-edges.jpg"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "header.bar",
+     "text": "Skip to contentThomas MaynardWorkLabInde",
+     "msg": "a <header> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
      "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
      "rule": "SR-6 T1-structure"
     },
     {
      "check": "container-edges",
      "sev": "FAIL",
-     "sel": "section#top > div.hero__in.wrap > div.hero__intro > p.hero__who",
+     "sel": "section#top > img.field__fallback",
+     "text": "",
+     "msg": "a child of section 1 beside its .wrap is no valid background layer: does not span the screen from 0 to 1440px; z-index -1, not 0 (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "section#top > div.hero__in.wrap",
      "text": "Thomas Maynard, 15, Brisbane. Looking fo",
-     "msg": "79 text blocks start on a left line at x 51, 51px from the container's left: text starts on the container's left, or on one split line (x 610, 732, 854) (also \"Most of my code is written by De\", \"Running that many agents at once\", \"github.com/Toom68\") (SR-6)",
+     "msg": "the .wrap has z-index auto beside a layer: 1 or more (and 5 more like it: \"Thomas Maynard, 15, Bris\", \"WorkRunning that many ag\", \"WorkRunning that many ag\") (SR-6)",
+     "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+     "rule": "SR-6 T1-structure"
+    },
+    {
+     "check": "container-edges",
+     "sev": "FAIL",
+     "sel": "header.bar > div.bar__in.wrap > button.bar__jump",
+     "text": "/",
+     "msg": "\"/\" runs 1340-1384px, outside the container lines of the nav at 66-1374px: full width is for background layers and grounds only (SR-6)",
+     "fix": "keep it inside the container lines (.wrap): full width is for background layers and grounds only",
+     "rule": "SR-6 T2-containment"
+    },
+    {
+     "check": "container-edges",
+     "sev": "WARN",
+     "sel": "article#skills > div.proj__in.wrap > div.proj__stage > p.proj__src",
+     "text": "clean.mjs + borrow.mjs",
+     "msg": "1 text block starts on a left line at x 1211, 1146px from the container's left: text starts on the container's left, or on one split line (x 621, 732, 843) (it sits in a part held on screen as the page scrolls: told as a WARN) (SR-6)",
      "fix": "start the text on the container's left, or on the one split line every split shares",
      "rule": "SR-6 T3-left-lines"
     },
     {
      "check": "container-edges",
-     "sev": "FAIL",
-     "sel": "h1#hero-title",
-     "text": "I run AI agents. I check their work.",
-     "msg": "the h1 starts 51px right of the container's left: every h1 and h2 starts on it, 2px either way (and 10 more like it: \"I'm looking for an inter\", x 36, \"Work\") (SR-6)",
+     "sev": "WARN",
+     "sel": "article#cadence > div.proj__in.wrap > div.proj__stage > p.proj__src",
+     "text": "cadence/src/audio/voice.rs",
+     "msg": "1 text block starts on a left line at x 1182, 1116px from the container's left: text starts on the container's left, or on one split line (x 621, 732, 843) (it sits in a part held on screen as the page scrolls: told as a WARN) (SR-6)",
+     "fix": "start the text on the container's left, or on the one split line every split shares",
+     "rule": "SR-6 T3-left-lines"
+    },
+    {
+     "check": "container-edges",
+     "sev": "WARN",
+     "sel": "article#council > div.proj__in.wrap > div.proj__stage > p.proj__src",
+     "text": "multiagentcouncil-orca/src/engine.ts",
+     "msg": "1 text block starts on a left line at x 1107, 1042px from the container's left: text starts on the container's left, or on one split line (x 621, 732, 843) (it sits in a part held on screen as the page scrolls: told as a WARN) (and 2 more like it: x 1093, x 1078) (SR-6)",
      "fix": "start the text on the container's left, or on the one split line every split shares",
      "rule": "SR-6 T3-left-lines"
     },
@@ -541,7 +504,7 @@
      "msg": "the two columns of the split start 529px apart at the top: a split's columns are top-aligned, 8px either way (SR-8)",
      "fix": "top-align both columns of the split (align-items: start)",
      "rule": "SR-8 T-mode",
-     "crop": "1440-rhythm-06-split-pair.jpg"
+     "crop": "1440-rhythm-05-split-pair.jpg"
     },
     {
      "check": "split-pair",
@@ -564,47 +527,20 @@
     {
      "check": "split-pair",
      "sev": "FAIL",
-     "sel": "article#council > div.proj__in.wrap",
-     "text": "multiagentcouncil-orca/src/engine.tsType",
-     "msg": "the split's columns are off the page's one pair of lines: its right column starts at x 620, on none of the split lines 610 (k=5), 732 (k=6), 854 (k=7) (SR-8)",
+     "sel": "section#lab > div.lab__in.wrap",
+     "text": "Experiments I'm running now. The repos s",
+     "msg": "the split's columns are off the page's one pair of lines: its right column starts at x 733, the first split's at 622 (SR-8)",
      "fix": "start every split's right column on one shared line (wrap.left + k x (width + 24) / 12, k 5, 6 or 7; 6 on a place page) and end the left one 24px before it",
      "rule": "SR-8 T-pair"
     },
     {
      "check": "split-pair",
      "sev": "FAIL",
-     "sel": "article#skills > div.proj__in.wrap",
-     "text": "clean.mjs + borrow.mjsJavaScript, Node 1",
-     "msg": "the split's columns are off the page's one pair of lines: its right column starts at x 620, on none of the split lines 610 (k=5), 732 (k=6), 854 (k=7) (SR-8)",
+     "sel": "section#more > div.more__in.wrap",
+     "text": "Smaller and earlier projects.Stanczyk Sh",
+     "msg": "the split's columns are off the page's one pair of lines: its right column starts at x 733, the first split's at 622 (SR-8)",
      "fix": "start every split's right column on one shared line (wrap.left + k x (width + 24) / 12, k 5, 6 or 7; 6 on a place page) and end the left one 24px before it",
      "rule": "SR-8 T-pair"
-    },
-    {
-     "check": "split-pair",
-     "sev": "FAIL",
-     "sel": "article#jobhire > div.proj__in.wrap",
-     "text": "auto-job-hire-mcp/src/browser/guard.tsTy",
-     "msg": "the split's columns are off the page's one pair of lines: its right column starts at x 620, on none of the split lines 610 (k=5), 732 (k=6), 854 (k=7) (and 4 more like it: \"cadence/src/audio/voice.\", \"Brisbane-Sentinel/web/sr\", \"Experiments I'm running \") (SR-8)",
-     "fix": "start every split's right column on one shared line (wrap.left + k x (width + 24) / 12, k 5, 6 or 7; 6 on a place page) and end the left one 24px before it",
-     "rule": "SR-8 T-pair"
-    },
-    {
-     "check": "split-pair",
-     "sev": "FAIL",
-     "sel": "article#council > div.proj__in.wrap",
-     "text": "multiagentcouncil-orca/src/engine.tsType",
-     "msg": "the split does not run edge to edge on the container: its left column starts at 51px, the container's left at 0px; its right column ends at 1389px, the container's right at 1440px (SR-8)",
-     "fix": "run the split from the container's left line to its right line",
-     "rule": "SR-8 T-edges"
-    },
-    {
-     "check": "split-pair",
-     "sev": "FAIL",
-     "sel": "article#skills > div.proj__in.wrap",
-     "text": "clean.mjs + borrow.mjsJavaScript, Node 1",
-     "msg": "the split does not run edge to edge on the container: its left column starts at 51px, the container's left at 0px; its right column ends at 1389px, the container's right at 1440px (and 5 more like it: \"auto-job-hire-mcp/src/br\", \"cadence/src/audio/voice.\", \"Brisbane-Sentinel/web/sr\") (SR-8)",
-     "fix": "run the split from the container's left line to its right line",
-     "rule": "SR-8 T-edges"
     }
    ],
    "glAsked": 1
@@ -617,63 +553,13 @@
    "errors": [],
    "findings": [
     {
-     "check": "tap-size",
-     "sev": "FAIL",
-     "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell.cell--beat:nth-of-type(1)",
-     "text": "",
-     "msg": "a 16x20px tap target (and 19 more like it on this screen): 2px from the next one (\"\"), so a thumb lands on the wrong one",
-     "stop": 8,
-     "crop": "390-11-tap-size.jpg",
-     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
-    },
-    {
-     "check": "tap-size",
-     "sev": "FAIL",
-     "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell:nth-of-type(2)",
-     "text": "",
-     "msg": "a 16x20px tap target (and 59 more like it on this screen): 2px from the next one (\"\"), so a thumb lands on the wrong one",
-     "stop": 8,
-     "crop": "390-12-tap-size.jpg",
-     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
-    },
-    {
-     "check": "scroll-reveal",
-     "sev": "FAIL",
-     "sel": "article#cadence > div.proj__in.wrap > div.proj__text > div.seqwrap",
-     "text": "Play the demo beat 104 bpm step 03 Kick Snare Ha",
-     "msg": "starts \"background-color\" (0.1 s) the moment it is scrolled into view (an IntersectionObserver) on button.cell.cell--beat:nth-of-type(1)",
-     "stop": 8,
-     "crop": "390-13-scroll-reveal.jpg",
-     "fix": "show it at rest: no fade, rise or unmask when it is scrolled into view"
-    },
-    {
-     "check": "no-visual",
-     "sev": "FAIL",
-     "sel": "section#top",
-     "text": "I run AI agents. I check their work.",
-     "msg": "no picture, effect or mock in this section; a feature section needs a visual",
-     "stop": 0,
-     "crop": "390-01-no-visual.jpg",
-     "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits"
-    },
-    {
-     "check": "cta",
-     "sev": "FAIL",
-     "sel": "section#top",
-     "text": "",
-     "msg": "the hero has no button (the nav's does not count)",
-     "stop": 0,
-     "crop": "390-02-cta.jpg",
-     "fix": "add the action: a button in the hero, one on every priced item, one in the closing section"
-    },
-    {
      "check": "heading-scale",
      "sev": "FAIL",
      "sel": "h2#work-title",
      "text": "Work",
      "msg": "an h2 at 113.5px, as large as the h1 (64.4px) or larger (and 2 more like it: \"Lab\", \"Index\")",
      "stop": 1,
-     "crop": "390-05-heading-scale.jpg",
+     "crop": "390-03-heading-scale.jpg",
      "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
     },
     {
@@ -683,27 +569,17 @@
      "text": "Work",
      "msg": "h2 headings in 2 sizes, 44.8px (\"I'm looking for an inter\") to 113.5px (x2.53)",
      "stop": 1,
-     "crop": "390-06-heading-scale.jpg",
-     "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
-    },
-    {
-     "check": "heading-scale",
-     "sev": "FAIL",
-     "sel": "h3#council-title",
-     "text": "Multiagent Council",
-     "msg": "h3 headings in 2 sizes, 28.8px (\"Can AI pay for itself?\") to 38.4px (x1.33)",
-     "stop": 2,
-     "crop": "390-08-heading-scale.jpg",
+     "crop": "390-04-heading-scale.jpg",
      "fix": "size headings by level: the h1 largest, one size per level, each level below the one above"
     },
     {
      "check": "off-grid",
      "sev": "FAIL",
      "sel": "div.proj__text > ul.proj__links > li:nth-of-type(2) > a.link",
-     "text": "Source",
-     "stop": 8,
-     "msg": "left edge at 196.5px, 11.5px off a common edge of its section at 208px (5 elements, like button.cell:nth-of-type(8))",
-     "crop": "390-14-off-grid.jpg",
+     "text": "ram-borrower",
+     "stop": 5,
+     "msg": "left edge at 89.5px, 6.5px off a common edge of its section at 96px (4 elements)",
+     "crop": "390-07-off-grid.jpg",
      "fix": "move it onto the page margin, or the column edge its section uses"
     },
     {
@@ -712,18 +588,18 @@
      "sel": "div.more__text > ul.idx > li.idx__row:nth-of-type(1) > span.idx__stack",
      "text": "Python",
      "stop": 13,
-     "msg": "left edge at 319.5px, 4.5px off a common edge of its section at 324px (3 elements, like span.idx__stack)",
-     "crop": "390-27-off-grid.jpg",
+     "msg": "left edge at 316px, 4px off a common edge of its section at 320px (3 elements, like span.idx__stack)",
+     "crop": "390-10-off-grid.jpg",
      "fix": "move it onto the page margin, or the column edge its section uses"
     },
     {
      "check": "section-gaps",
      "sev": "FAIL",
-     "sel": "section#contact / footer.foot.wrap",
+     "sel": "section#contact / footer.foot.closing",
      "text": "",
      "stop": 15,
-     "msg": "415px between these sections, +156% against the median 162px",
-     "crop": "390-31-section-gaps.jpg",
+     "msg": "409px between these sections, +142% against the median 169px",
+     "crop": "390-14-section-gaps.jpg",
      "fix": "use one gap between sections (all within 25% of each other)"
     },
     {
@@ -732,18 +608,18 @@
      "sel": "header.bar > div.bar__in.wrap > button.bar__jump",
      "text": "/",
      "stop": 0,
-     "msg": "the nav is lopsided: its last item ends 8px inside the content's edge (370px), while its first starts on the other edge",
+     "msg": "the nav is lopsided: its last item ends 8px inside the content's edge (366px), while its first starts on the other edge",
      "fix": "start the nav's first item and end its last on the content's two edges",
-     "crop": "390-03-nav.jpg"
+     "crop": "390-01-nav.jpg"
     },
     {
      "check": "tap-size",
      "sev": "WARN",
      "sel": "div.more__text > ul.idx > li.idx__row:nth-of-type(1) > a.idx__name",
      "text": "Stanczyk Sheets",
-     "msg": "a 284x24px tap target (and 4 more like it on this screen): under the 44px a phone needs",
+     "msg": "a 276x24px tap target (and 4 more like it on this screen): under the 44px a phone needs",
      "stop": 13,
-     "crop": "390-28-tap-size.jpg",
+     "crop": "390-11-tap-size.jpg",
      "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
     },
     {
@@ -753,127 +629,17 @@
      "text": "bananasmoothieguy@gmail.com",
      "msg": "a 298x28px tap target: under the 44px a phone needs",
      "stop": 14,
-     "crop": "390-30-tap-size.jpg",
+     "crop": "390-13-tap-size.jpg",
      "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
     },
     {
      "check": "off-grid",
      "sev": "WARN",
      "sel": "div.proj__text > dl.proj__spec > div:nth-of-type(1) > dd",
-     "text": "17, plus an apply_to_jobs prompt",
-     "stop": 6,
-     "msg": "two common left edges of one section 13px apart: 93px (4 elements, like this one) and 80px (5)",
-     "crop": "390-10-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "off-grid",
-     "sev": "WARN",
-     "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell:nth-of-type(2)",
-     "text": "",
-     "stop": 8,
-     "msg": "two common left edges of one section 18px apart: 98px (5 elements, like this one) and 116px (5)",
-     "crop": "390-15-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "off-grid",
-     "sev": "WARN",
-     "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell:nth-of-type(4)",
-     "text": "",
-     "stop": 8,
-     "msg": "two common left edges of one section 5px apart: 135px (5 elements, like this one) and 140px (8)",
-     "crop": "390-16-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "off-grid",
-     "sev": "WARN",
-     "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell.cell--beat:nth-of-type(5)",
-     "text": "",
-     "stop": 8,
-     "msg": "two common left edges of one section 13px apart: 153px (5 elements, like this one) and 140px (8)",
-     "crop": "390-17-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "off-grid",
-     "sev": "WARN",
-     "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell:nth-of-type(8)",
-     "text": "",
-     "stop": 8,
-     "msg": "two common left edges of one section 18px apart: 208px (5 elements, like this one) and 226px (5)",
-     "crop": "390-18-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "off-grid",
-     "sev": "WARN",
-     "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell.cell--beat:nth-of-type(9)",
-     "text": "",
-     "stop": 8,
-     "msg": "two common left edges of one section 18px apart: 226px (5 elements, like this one) and 244px (5)",
-     "crop": "390-19-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "off-grid",
-     "sev": "WARN",
-     "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell:nth-of-type(10)",
-     "text": "",
-     "stop": 8,
-     "msg": "two common left edges of one section 19px apart: 244px (5 elements, like this one) and 263px (5)",
-     "crop": "390-20-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "off-grid",
-     "sev": "WARN",
-     "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell:nth-of-type(11)",
-     "text": "",
-     "stop": 8,
-     "msg": "two common left edges of one section 18px apart: 263px (5 elements, like this one) and 281px (5)",
-     "crop": "390-21-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "off-grid",
-     "sev": "WARN",
-     "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell:nth-of-type(12)",
-     "text": "",
-     "stop": 8,
-     "msg": "two common left edges of one section 18px apart: 281px (5 elements, like this one) and 299px (5)",
-     "crop": "390-22-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "off-grid",
-     "sev": "WARN",
-     "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell.cell--beat:nth-of-type(13)",
-     "text": "",
-     "stop": 8,
-     "msg": "two common left edges of one section 18px apart: 299px (5 elements, like this one) and 317px (5)",
-     "crop": "390-23-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "off-grid",
-     "sev": "WARN",
-     "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell:nth-of-type(14)",
-     "text": "",
-     "stop": 8,
-     "msg": "two common left edges of one section 19px apart: 317px (5 elements, like this one) and 336px (5)",
-     "crop": "390-24-off-grid.jpg",
-     "fix": "move it onto the page margin, or the column edge its section uses"
-    },
-    {
-     "check": "off-grid",
-     "sev": "WARN",
-     "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell:nth-of-type(15)",
-     "text": "",
-     "stop": 8,
-     "msg": "two common left edges of one section 18px apart: 336px (5 elements, like this one) and 354px (5)",
-     "crop": "390-25-off-grid.jpg",
+     "text": "~8,000",
+     "stop": 9,
+     "msg": "two common left edges of one section 8px apart: 135px (4 elements, like this one) and 143px (8)",
+     "crop": "390-08-off-grid.jpg",
      "fix": "move it onto the page margin, or the column edge its section uses"
     },
     {
@@ -882,8 +648,8 @@
      "sel": "div.work__intro > ul.work__toc > li:nth-of-type(2) > a.link",
      "text": "Orca skills",
      "stop": 1,
-     "msg": "left edge at 192.5px, 15.5px off a common edge of its section at 208px (5 elements, none of them near it); 9 more in this section off the grid too (a.link at 192px, dd at 168.5px, dd at 168.5px, dd at 168.5px, ...)",
-     "crop": "390-07-off-grid.jpg",
+     "msg": "left edge at 196px, 24px off a common edge of its section at 172px (4 elements, none of them near it); 1 more in this section off the grid too (a.link at 195.5px)",
+     "crop": "390-05-off-grid.jpg",
      "fix": "move it onto the page margin, or the column edge its section uses"
     },
     {
@@ -892,8 +658,8 @@
      "sel": "div.more__text > ul.idx > li.idx__row:nth-of-type(4) > span.idx__stack",
      "text": "SwiftUI",
      "stop": 13,
-     "msg": "left edge at 320.5px, 3.5px off a common edge of its section at 324px (3 elements, like span.idx__stack)",
-     "crop": "390-29-off-grid.jpg",
+     "msg": "left edge at 316.5px, 3.5px off a common edge of its section at 320px (3 elements, like span.idx__stack)",
+     "crop": "390-12-off-grid.jpg",
      "fix": "move it onto the page margin, or the column edge its section uses"
     },
     {
@@ -902,8 +668,8 @@
      "sel": "section#lab / section#more",
      "text": "",
      "stop": 12,
-     "msg": "97px between these sections, -40% against the median 162px",
-     "crop": "390-26-section-gaps.jpg",
+     "msg": "97px between these sections, -43% against the median 169px",
+     "crop": "390-09-section-gaps.jpg",
      "fix": "use one gap between sections (all within 25% of each other)"
     },
     {
@@ -913,7 +679,7 @@
      "text": "",
      "stop": 0,
      "msg": "the nav's links and actions use 2 type families (Instrument Sans, Fragment Mono)",
-     "crop": "390-04-nav-family.jpg",
+     "crop": "390-02-nav-family.jpg",
      "fix": "keep one nav on every screen: the same bar, fill, links and type"
     },
     {
@@ -923,7 +689,7 @@
      "text": "725 passing, CI on Node 22 and 24",
      "msg": "its last line holds only \"24\"",
      "stop": 3,
-     "crop": "390-09-orphan.jpg",
+     "crop": "390-06-orphan.jpg",
      "fix": "rebalance the text (text-wrap: pretty, or a shorter line) so the last line holds more than one short word"
     }
    ],
@@ -948,7 +714,7 @@
   "empty": 1
  },
  "hidden": {
-  "screens": 22,
+  "screens": 24,
   "quick": true
  },
  "sweep": {
@@ -979,10 +745,10 @@
    },
    {
     "check": "tap-size",
-    "sev": "FAIL",
-    "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell.cell--beat:nth-of-type(1)",
-    "text": "",
-    "msg": "a 12x14px tap target (and 11 more like it on this screen): 2px from the next one (\"\"), so a thumb lands on the wrong one",
+    "sev": "WARN",
+    "sel": "div.more__text > ul.idx > li.idx__row:nth-of-type(1) > a.idx__name",
+    "text": "Stanczyk Sheets",
+    "msg": "a 212x24px tap target (and 1 more like it on this screen): under the 44px a phone needs",
     "crop": "narrow-320-02-tap-size.jpg",
     "width": 320,
     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
@@ -990,28 +756,18 @@
    {
     "check": "tap-size",
     "sev": "FAIL",
-    "sel": "div.seq > div.seq__grid > div.seq__row:nth-of-type(1) > button.cell:nth-of-type(2)",
-    "text": "",
-    "msg": "a 12x14px tap target (and 35 more like it on this screen): 2px from the next one (\"\"), so a thumb lands on the wrong one",
+    "sel": "div.more__text > ul.idx > li.idx__row:nth-of-type(3) > a.idx__name",
+    "text": "TransLink But Better",
+    "msg": "a 216x24px tap target: 0px from the next one (\"Thomas Maynard\"), so a thumb lands on the wrong one",
     "crop": "narrow-320-03-tap-size.jpg",
-    "width": 320,
-    "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
-   },
-   {
-    "check": "tap-size",
-    "sev": "WARN",
-    "sel": "div.more__text > ul.idx > li.idx__row:nth-of-type(1) > a.idx__name",
-    "text": "Stanczyk Sheets",
-    "msg": "a 214x24px tap target (and 1 more like it on this screen): under the 44px a phone needs",
-    "crop": "narrow-320-04-tap-size.jpg",
     "width": 320,
     "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box"
    }
   ]
  },
  "counts": {
-  "FAIL": 58,
-  "WARN": 40
+  "FAIL": 39,
+  "WARN": 34
  },
  "checks": {
   "assets": "PASS",
@@ -1044,7 +800,7 @@
   "reduced-motion": "not checked",
   "hidden-content": "PASS",
   "webgl": "PASS",
-  "no-visual": "FAIL",
+  "no-visual": "WARN",
   "text-only": "PASS",
   "card-visual": "PASS",
   "hidden-visual": "not checked",
@@ -1059,7 +815,7 @@
   "button-shape": "PASS",
   "same-action": "PASS",
   "button-picture": "PASS",
-  "cta": "FAIL",
+  "cta": "PASS",
   "pricing-tiers": "PASS",
   "copy-headline": "PASS",
   "copy-fact": "PASS",
@@ -1126,7 +882,7 @@
   "coordinates": "PASS",
   "company-number": "PASS",
   "phone-number": "PASS",
-  "hero-screen": "FAIL",
+  "hero-screen": "PASS",
   "section-height": "FAIL",
   "section-air": "FAIL",
   "one-section": "FAIL",
@@ -1144,7 +900,7 @@
   "field-label": "PASS",
   "heading-order": "PASS",
   "tabindex": "PASS",
-  "focus-ring": "FAIL",
+  "focus-ring": "PASS",
   "focus-visible": "PASS",
   "focus-hidden": "PASS",
   "skip-link": "PASS",

@@ -5,13 +5,18 @@ const root = document.documentElement;
 // the glyph field: WebGL2 when available, the pre-rendered still when not
 const canvas = document.querySelector<HTMLCanvasElement>('[data-field]');
 if (canvas) {
-  const boot = () =>
+  const fail = (err: unknown) => {
+    console.warn('glyph field off:', err);
+    root.classList.add('no-gl');
+  };
+  const boot = () => {
+    // if the field has not drawn within a few seconds, show the still instead of an empty screen
+    const watchdog = setTimeout(() => !root.classList.contains('gl-on') && fail('timed out'), 9000);
     import('./render/renderer')
       .then((m) => m.startRenderer(canvas, { reduced: reducedMotion.matches }))
-      .catch((err) => {
-        console.warn('glyph field off:', err);
-        root.classList.add('no-gl');
-      });
+      .catch(fail)
+      .finally(() => clearTimeout(watchdog));
+  };
   const idle = (fn: () => void) =>
     'requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 200);
   if (!('WebGL2RenderingContext' in window)) root.classList.add('no-gl');

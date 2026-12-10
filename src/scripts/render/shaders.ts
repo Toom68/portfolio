@@ -44,13 +44,13 @@ float noise2(vec2 x) {
 
 // 0: agents orbiting one centre
 float objSwarm(vec3 q) {
-  float d = length(q) - 0.5;
+  float d = length(q) - 0.6;
   for (int i = 0; i < 7 + uZero; i++) {
     float fi = float(i);
     float a = uTime * (0.35 + 0.06 * fi) + fi * 0.9;
-    float r = 0.92 + 0.14 * sin(fi * 1.7);
-    vec3 c = vec3(cos(a) * r, sin(a * 1.3 + fi) * 0.42, sin(a) * r);
-    d = smin(d, length(q - c) - (0.14 + 0.05 * mod(fi, 3.0)), 0.3);
+    float r = 1.05 + 0.14 * sin(fi * 1.7);
+    vec3 c = vec3(cos(a) * r, sin(a * 1.3 + fi) * 0.48, sin(a) * r);
+    d = smin(d, length(q - c) - (0.16 + 0.06 * mod(fi, 3.0)), 0.3);
   }
   return d;
 }
@@ -324,7 +324,7 @@ void main() {
   vec2 auv = (slot + vec2(local.x, 1.0 - local.y)) / vec2(16.0, 6.0);
   float g = texture(uAtlas, auv).r;
   // a faint cell fill under the characters keeps letterforms and silhouettes legible
-  float fill = type ? 0.15 : (scene.r > 0.0 ? 0.07 * smoothstep(0.2, 0.9, level) : 0.0);
+  float fill = type ? 0.3 : (scene.r > 0.0 ? 0.07 * smoothstep(0.2, 0.9, level) : 0.0);
   float v = max(g, fill) * pow(level, 0.85) * uFade;
   outColor = vec4(vec3(v), 1.0);
 }

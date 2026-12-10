@@ -8,8 +8,8 @@ const nav = [
 ---
 
 <header class="bar" data-bar>
-  <a class="skip" href="#main">Skip to content</a>
   <div class="bar__in wrap">
+    <a class="skip" href="#main">Skip to content</a>
     <a class="bar__name" href="#top">Thomas Maynard</a>
     <nav class="bar__nav" aria-label="Sections">
       <ul>
@@ -40,6 +40,7 @@ const nav = [
   }
 
   .bar__in {
+    position: relative;
     display: flex;
     align-items: center;
     gap: clamp(0.75rem, 2vw, 2rem);
@@ -93,7 +94,7 @@ const nav = [
     place-items: center;
     width: 44px;
     height: 44px;
-    margin-right: -0.6rem;
+    margin-right: -0.5rem;
   }
 
   .bar__jump:active kbd {
