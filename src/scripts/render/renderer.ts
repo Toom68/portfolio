@@ -1,6 +1,6 @@
-import { VERT, SCENE, GLYPH } from './shaders';
+import { VERT, SCENE, CELL, COMPOSE } from './shaders';
 
-const SPIN = [1, 0, 0, 0, 0, 0, 0, 0];
+const SPIN = [1, 0, 0, 0, 0, 1, 0, 0];
 const SWAY_BASE = [0, 0, -0.35, 0.3, -0.25, 0.4, 0, 0];
 const BAND_ROWS = 32;
 const BAND_COLS = 256;
@@ -24,6 +24,7 @@ interface TypeEl {
 // Starts compiling and linking; with KHR_parallel_shader_compile the wait happens off the main thread.
 async function compile(gl: WebGL2RenderingContext, vs: string, fs: string) {
   const ext = gl.getExtension('KHR_parallel_shader_compile');
+  const ts = performance.now();
   const p = gl.createProgram()!;
   for (const [type, src] of [
     [gl.VERTEX_SHADER, vs],
@@ -36,13 +37,17 @@ async function compile(gl: WebGL2RenderingContext, vs: string, fs: string) {
   }
   gl.bindAttribLocation(p, 0, 'aPos');
   gl.linkProgram(p);
+  if (location.search.includes('perf')) console.log('compile sync', Math.round(performance.now() - ts), fs.length);
   if (ext) {
     const until = performance.now() + 8000;
     while (!gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR) && performance.now() < until) {
       await new Promise((r) => setTimeout(r, 32));
     }
   }
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+  const tl = performance.now();
+  const linked = gl.getProgramParameter(p, gl.LINK_STATUS);
+  if (location.search.includes('perf')) console.log('link status wait', Math.round(performance.now() - tl), fs.length);
+  if (!linked) {
     const logs = gl.getAttachedShaders(p)!.map((sh) => gl.getShaderInfoLog(sh)).join(' ');
     throw new Error(`${gl.getProgramInfoLog(p)} ${logs}`);
   }
@@ -81,6 +86,7 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
   const force = new URLSearchParams(location.search).has('forcegl');
   if (!force && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu)) throw new Error(`software renderer: ${gpu}`);
 
+  performance.mark('gl:start');
   const [code] = await Promise.all([
     fetch('/glyphs/code.txt').then((r) => r.text()),
     document.fonts.load('10px "Fragment Mono"'),
@@ -89,13 +95,15 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
 
   // The hero only needs the first object, so a one-object program starts drawing quickly while
   // the full program (every object, so morphs work) finishes compiling in parallel.
+  performance.mark('gl:loaded');
   const t0 = performance.now();
   const fullP = compile(gl, VERT, SCENE.replace('//DEFINES', '#define FULL 1'));
-  let [scene, glyph] = await Promise.all([compile(gl, VERT, SCENE), compile(gl, VERT, GLYPH)]);
+  let [scene, cellP, compose] = await Promise.all([compile(gl, VERT, SCENE), compile(gl, VERT, CELL), compile(gl, VERT, COMPOSE)]);
   fullP.then((p) => {
     scene = p;
     if (location.search.includes('perf')) console.log('full compile', Math.round(performance.now() - t0));
   });
+  performance.mark('gl:compiled');
   if (location.search.includes('perf')) console.log('compile', Math.round(performance.now() - t0));
 
   const vbo = gl.createBuffer();
@@ -113,11 +121,15 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, BAND_COLS, BAND_ROWS * bands, 0, gl.RED, gl.UNSIGNED_BYTE, bytes);
 
   const atlasTex = tex(gl);
+  const densTex = tex(gl);
   const sceneTex = tex(gl);
+  const cellTex = tex(gl);
   const maskTex = tex(gl);
   const fbo = gl.createFramebuffer();
+  const cellFbo = gl.createFramebuffer();
   const mask = document.createElement('canvas');
-  const mctx = mask.getContext('2d')!;
+  // CPU-backed so uploading it to WebGL every frame does not wait on a GPU readback
+  const mctx = mask.getContext('2d', { willReadFrequently: true })!;
 
   let dpr = 1, W = 0, H = 0, cw = 0, ch = 0, cols = 0, rows = 0, vw = 0, vh = 0;
 
@@ -125,7 +137,7 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
     const a = document.createElement('canvas');
     a.width = cw * 16;
     a.height = ch * 6;
-    const c = a.getContext('2d')!;
+    const c = a.getContext('2d', { willReadFrequently: true })!;
     c.fillStyle = '#000';
     c.fillRect(0, 0, a.width, a.height);
     c.fillStyle = '#fff';
@@ -137,6 +149,19 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
     }
     gl!.bindTexture(gl!.TEXTURE_2D, atlasTex);
     gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, a);
+    // ink density of each glyph, so luminance can choose characters by how much white they put down
+    const px = c.getImageData(0, 0, a.width, a.height).data;
+    const ink = new Float32Array(96);
+    for (let i = 0; i < 95; i++) {
+      const x0 = (i % 16) * cw, y0 = Math.floor(i / 16) * ch;
+      let sum = 0;
+      for (let y = y0; y < y0 + ch; y++) for (let x = x0; x < x0 + cw; x++) sum += px[(y * a.width + x) * 4];
+      ink[i] = sum;
+    }
+    const max = Math.max(...ink);
+    const d = new Uint8Array(96).map((_, i) => Math.round((ink[i] / max) * 255));
+    gl!.bindTexture(gl!.TEXTURE_2D, densTex);
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.R8, 96, 1, 0, gl!.RED, gl!.UNSIGNED_BYTE, d);
   }
 
   // type: headings drawn into the glyph field at their real CSS positions
@@ -166,22 +191,27 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
   }
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 640 ? 1.5 : 2);
     vw = window.innerWidth;
     vh = window.innerHeight;
     W = Math.round(vw * dpr);
     H = Math.round(vh * dpr);
     canvas.width = W;
     canvas.height = H;
+    // fine cells: dense enough for solid shading, still crisp single characters at device resolution
     const small = vw < 640;
-    cw = Math.max(4, Math.round((small ? 3.5 : 5) * dpr));
-    ch = Math.max(7, Math.round((small ? 6.5 : 9) * dpr));
+    cw = Math.max(4, Math.round((small ? 3 : 4) * dpr));
+    ch = Math.max(7, Math.round((small ? 5.5 : 7) * dpr));
     cols = Math.ceil(W / cw);
     rows = Math.ceil(H / ch);
     gl!.bindTexture(gl!.TEXTURE_2D, sceneTex);
     gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA8, cols, rows, 0, gl!.RGBA, gl!.UNSIGNED_BYTE, null);
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, fbo);
     gl!.framebufferTexture2D(gl!.FRAMEBUFFER, gl!.COLOR_ATTACHMENT0, gl!.TEXTURE_2D, sceneTex, 0);
+    gl!.bindTexture(gl!.TEXTURE_2D, cellTex);
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA8, cols, rows, 0, gl!.RGBA, gl!.UNSIGNED_BYTE, null);
+    gl!.bindFramebuffer(gl!.FRAMEBUFFER, cellFbo);
+    gl!.framebufferTexture2D(gl!.FRAMEBUFFER, gl!.COLOR_ATTACHMENT0, gl!.TEXTURE_2D, cellTex, 0);
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
     mask.width = cols;
     mask.height = rows;
@@ -207,7 +237,9 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
       mctx.font = t.font;
       mctx.fontStretch = t.stretch;
       mctx.letterSpacing = t.spacing;
-      mctx.fillStyle = `rgb(${Math.round(255 * reveal)}, ${t.band * 32}, 0)`;
+      const g = t.band * 32;
+      // R: letter coverage times the reveal
+      mctx.fillStyle = `rgb(${Math.round(255 * reveal)}, ${g}, 0)`;
       for (const w of t.words) {
         const wr = w.getBoundingClientRect();
         mctx.fillText(w.textContent ?? '', wr.left, wr.top + t.asc);
@@ -275,8 +307,15 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
   let typeAnimating = true;
   let frameCount = 0;
 
+  let lastDraw = 0;
   function frame(now: number) {
     raf = 0;
+    // phones draw at 30 fps: half the GPU work and battery, and the motion is slow enough not to show it
+    if (!opts.reduced && running && !dirty && !typeAnimating && vw < 640 && now - lastDraw < 30) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    lastDraw = now;
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
     const time = opts.reduced ? 2.0 : (now - start) / 1000;
@@ -312,26 +351,36 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
     gl!.uniformMatrix3fv(scene.u.uRot, false, rotation(spinA + (spinB - spinA) * s.mix + yawOff, pitch));
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
 
-    gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
-    gl!.viewport(0, 0, W, H);
-    gl!.useProgram(glyph.p);
-    const bind = (unit: number, t: WebGLTexture, name: string) => {
+    const bind = (prog: { u: Record<string, WebGLUniformLocation | null> }, unit: number, t: WebGLTexture, name: string) => {
       gl!.activeTexture(gl!.TEXTURE0 + unit);
       gl!.bindTexture(gl!.TEXTURE_2D, t);
-      gl!.uniform1i(glyph.u[name], unit);
+      gl!.uniform1i(prog.u[name], unit);
     };
-    bind(0, sceneTex, 'uScene');
-    bind(1, maskTex, 'uMask');
-    bind(2, atlasTex, 'uAtlas');
-    bind(3, codeTex, 'uCode');
-    gl!.uniform2f(glyph.u.uCell, cw, ch);
-    gl!.uniform2f(glyph.u.uGrid, cols, rows);
-    gl!.uniform1i(glyph.u.uBandA, s.A % bands);
-    gl!.uniform1i(glyph.u.uBandB, s.B % bands);
-    gl!.uniform1f(glyph.u.uMix, s.mix);
-    gl!.uniform1f(glyph.u.uTime, time);
-    gl!.uniform4f(glyph.u.uMouse, mouse.x * dpr, H - mouse.y * dpr, opts.reduced ? 0 : mouse.s, 120 * dpr);
-    gl!.uniform1f(glyph.u.uFade, fade);
+
+    gl!.bindFramebuffer(gl!.FRAMEBUFFER, cellFbo);
+    gl!.viewport(0, 0, cols, rows);
+    gl!.useProgram(cellP.p);
+    bind(cellP, 0, sceneTex, 'uScene');
+    bind(cellP, 1, maskTex, 'uMask');
+    bind(cellP, 2, codeTex, 'uCode');
+    bind(cellP, 3, densTex, 'uDens');
+    gl!.uniform2f(cellP.u.uCell, cw, ch);
+    gl!.uniform2f(cellP.u.uGrid, cols, rows);
+    gl!.uniform1i(cellP.u.uBandA, s.A % bands);
+    gl!.uniform1i(cellP.u.uBandB, s.B % bands);
+    gl!.uniform1f(cellP.u.uMix, s.mix);
+    gl!.uniform1f(cellP.u.uTime, time);
+    gl!.uniform1i(cellP.u.uZero, 0);
+    gl!.uniform4f(cellP.u.uMouse, mouse.x * dpr, H - mouse.y * dpr, opts.reduced ? 0 : mouse.s, 120 * dpr);
+    gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+
+    gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
+    gl!.viewport(0, 0, W, H);
+    gl!.useProgram(compose.p);
+    bind(compose, 0, cellTex, 'uCells');
+    bind(compose, 1, atlasTex, 'uAtlas');
+    gl!.uniform2f(compose.u.uCell, cw, ch);
+    gl!.uniform1f(compose.u.uFade, fade);
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
 
     if (location.search.includes('perf') && frameCount++ < 5) console.log('frame', Math.round(performance.now() - now));
@@ -356,6 +405,7 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
   }
 
   resize();
+  performance.mark('gl:resized');
   window.addEventListener('resize', () => {
     resize();
     request();
@@ -377,5 +427,12 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
 
   root.classList.add('gl-on');
   run();
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    performance.mark('gl:first');
+    performance.measure('gl load', 'gl:start', 'gl:loaded');
+    performance.measure('gl compile', 'gl:loaded', 'gl:compiled');
+    performance.measure('gl resize', 'gl:compiled', 'gl:resized');
+    performance.measure('gl first frames', 'gl:resized', 'gl:first');
+  }));
   return { pause, run };
 }

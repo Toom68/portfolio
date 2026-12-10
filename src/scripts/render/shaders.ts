@@ -71,23 +71,17 @@ float objCouncil(vec3 q) {
   return min(min(seats, ring), scribe);
 }
 
-// 2: two RAM sticks, two PCs
-float ramStick(vec3 q) {
-  float pcb = sdBox(q, vec3(1.15, 0.3, 0.022));
-  float cx = q.x - clamp(floor(q.x / 0.28 + 0.5), -3.0, 3.0) * 0.28;
-  float chips = sdBox(vec3(cx, q.y - 0.04, q.z - 0.05), vec3(0.105, 0.16, 0.035));
-  float px = q.x - clamp(floor(q.x / 0.055 + 0.5), -19.0, 19.0) * 0.055;
-  float pins = sdBox(vec3(px, q.y + 0.28, q.z), vec3(0.018, 0.03, 0.03));
-  float d = min(min(pcb, chips), pins);
-  d = max(d, -sdBox(q - vec3(0.22, -0.3, 0.0), vec3(0.03, 0.07, 0.1)));
-  return d;
-}
+// 2: a RAM module: what ram-borrower and clean are about
 float objRam(vec3 q) {
-  q.yz *= rot(0.5);
-  q.xy *= rot(0.12);
-  float a = ramStick(q - vec3(-0.1, 0.36, -0.12));
-  float b = ramStick(q - vec3(0.1, -0.36, 0.12));
-  return min(a, b);
+  q.yz *= rot(0.35);
+  q.xy *= rot(0.5);
+  float pcb = sdRBox(q, vec3(1.3, 0.46, 0.04), 0.012);
+  float cx = q.x - (clamp(floor(q.x / 0.3), -4.0, 3.0) + 0.5) * 0.3;
+  float chips = sdRBox(vec3(cx, q.y - 0.08, q.z - 0.08), vec3(0.12, 0.22, 0.05), 0.01);
+  float px = q.x - clamp(floor(q.x / 0.065 + 0.5), -18.0, 18.0) * 0.065;
+  float pins = sdBox(vec3(px, q.y + 0.4, q.z), vec3(0.022, 0.06, 0.05));
+  float d = min(min(pcb, chips), pins);
+  return max(d, -sdBox(q - vec3(0.22, -0.46, 0.0), vec3(0.04, 0.11, 0.2)));
 }
 
 // 3: a padlock that only opens now and then
@@ -123,25 +117,38 @@ float objKeys(vec3 q) {
   return d;
 }
 
-// 5: a tile of the city: terrain, the river, a few towers
-float terrainH(vec2 p) {
-  float h = 0.12 * noise2(p * 2.2) + 0.06 * noise2(p * 5.1) + 0.03 * noise2(p * 11.0);
-  float zr = 0.32 * sin(2.3 * p.x + 0.6) + 0.12 * sin(5.4 * p.x);
-  float dr = p.y - zr;
-  return h - 0.2 * exp(-dr * dr * 36.0);
+// 5: a map pin standing on a tile with the river cut into it
+float sdRoundCone(vec3 p, vec3 a, vec3 b, float r1, float r2) {
+  vec3 ba = b - a;
+  float l2 = dot(ba, ba);
+  float rr = r1 - r2;
+  float a2 = l2 - rr * rr;
+  float il2 = 1.0 / l2;
+  vec3 pa = p - a;
+  float y = dot(pa, ba);
+  float z = y - l2;
+  vec3 xv = pa * l2 - ba * y;
+  float x2 = dot(xv, xv);
+  float y2 = y * y * l2;
+  float z2 = z * z * l2;
+  float k = sign(rr) * rr * rr * x2;
+  if (sign(z) * a2 * z2 > k) return sqrt(x2 + z2) * il2 - r2;
+  if (sign(y) * a2 * y2 < k) return sqrt(x2 + y2) * il2 - r1;
+  return (sqrt(x2 * a2 * il2) + y * rr) * il2 - r1;
 }
-float objCity(vec3 q) {
-  q.yz *= rot(0.62);
-  float top = (q.y - terrainH(q.xz)) * 0.55;
-  float sides = sdRBox(q - vec3(0.0, -0.1, 0.0), vec3(1.1, 0.3, 1.1), 0.04);
-  float d = max(top, sides);
-  for (int i = 0; i < 7 + uZero; i++) {
-    float fi = float(i);
-    vec2 c = vec2(-0.05 + 0.13 * sin(fi * 2.4), 0.12 + 0.12 * cos(fi * 1.7));
-    float hgt = 0.12 + 0.2 * hash1(fi * 3.1);
-    d = min(d, sdBox(q - vec3(c.x, hgt * 0.5 + 0.05, c.y), vec3(0.035, hgt * 0.5, 0.035)));
-  }
-  return d;
+float objPin(vec3 q) {
+  q.y += 0.18;
+  q.yz *= rot(0.32);
+  float bob = 0.04 * sin(uTime * 1.6);
+  vec3 p = q - vec3(0.0, bob, 0.0);
+  float pin = sdRoundCone(p, vec3(0.0, -0.78, 0.0), vec3(0.0, 0.32, 0.0), 0.03, 0.52);
+  float hole = length(p.xy - vec2(0.0, 0.32)) - 0.2;
+  pin = max(pin, -max(hole, abs(p.z) - 1.0));
+  float zr = 0.28 * sin(2.4 * q.x + 0.6) + 0.1 * sin(5.6 * q.x);
+  float tile = sdRBox(q - vec3(0.0, -0.9, 0.0), vec3(0.72, 0.035, 0.72), 0.02);
+  float river = max(abs(q.z - zr) - 0.07, abs(q.y + 0.86) - 0.03);
+  tile = max(tile, -river);
+  return min(pin, tile);
 }
 
 // 6: a takeaway coffee lid, revolved from a profile
@@ -163,7 +170,7 @@ float objSmall(vec3 q) {
   float d = 1e5;
   for (int i = 0; i < 5 + uZero; i++) {
     float fi = float(i);
-    vec3 p = q - vec3((fi - 2.0) * 0.52, 0.12 * sin(uTime + fi), 0.0);
+    vec3 p = (q - vec3((fi - 2.0) * 0.56, 0.12 * sin(uTime + fi), 0.0)) / 1.3;
     p.xz *= rot(uTime * (0.5 + 0.2 * fi));
     p.xy *= rot(uTime * 0.3 + fi);
     float s;
@@ -172,7 +179,7 @@ float objSmall(vec3 q) {
     else if (i == 2) s = sdTorus(p, vec2(0.17, 0.06));
     else if (i == 3) s = (abs(p.x) + abs(p.y) + abs(p.z) - 0.25) * 0.577;
     else s = length(vec3(p.x, max(abs(p.y) - 0.12, 0.0), p.z)) - 0.1;
-    d = min(d, s);
+    d = min(d, s * 1.3);
   }
   return d;
 }
@@ -186,7 +193,7 @@ float obj(int k, vec3 q) {
   if (k == 2) return objRam(q);
   if (k == 3) return objLock(q);
   if (k == 4) return objKeys(q);
-  if (k == 5) return objCity(q);
+  if (k == 5) return objPin(q);
   if (k == 6) return objLid(q);
   return objSmall(q);
 }
@@ -234,18 +241,19 @@ void main() {
   float rim = pow(1.0 - facing, 2.2);
   float spec = pow(max(dot(reflect(-l, n), -rd), 0.0), 28.0);
   float ao = 1.0;
-  float I = clamp(0.06 + 0.78 * diff * ao + 0.38 * rim + 0.55 * spec, 0.0, 1.0);
+  float I = clamp(0.1 + 0.85 * diff * ao + 0.35 * rim + 0.55 * spec, 0.0, 1.0);
   float depth = clamp((hit - 2.2) / 3.8, 0.02, 1.0);
   outColor = vec4(max(I * uSlot.w, 0.004), depth, 0.0, 1.0);
 }
 `;
 
-export const GLYPH = /* glsl */ `#version 300 es
+// Cell pass: one fragment per character cell. Picks which character each cell shows and how bright.
+export const CELL = /* glsl */ `#version 300 es
 precision highp float;
 uniform sampler2D uScene;
 uniform sampler2D uMask;
-uniform sampler2D uAtlas;
 uniform sampler2D uCode;
+uniform sampler2D uDens;
 uniform vec2 uCell;
 uniform vec2 uGrid;
 uniform int uBandA;
@@ -253,11 +261,12 @@ uniform int uBandB;
 uniform float uMix;
 uniform float uTime;
 uniform vec4 uMouse;     // device px bottom-left, strength, radius px
-uniform float uFade;
+uniform int uZero;
 out vec4 outColor;
 
 const int COLS = 256;
 const int ROWS = 32;
+const int DOT = 46 - 32;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -265,45 +274,46 @@ int codeAt(int band, int x, int y) {
   ivec2 t = ivec2(x % COLS, band * ROWS + (y % ROWS));
   return int(texelFetch(uCode, t, 0).r * 255.0 + 0.5);
 }
+float dens(int idx) { return texelFetch(uDens, ivec2(idx, 0), 0).r; }
+
+// the character from this project's source, near this cell, whose ink density best matches the target
+int pick(int band, int x, int y, float target, int tries) {
+  int best = codeAt(band, x, y);
+  float err = abs(dens(best) - target);
+  for (int k = 1 + uZero; k < tries; k++) {
+    int c = codeAt(band, x + k * 23, y + k * 5);
+    float e = abs(dens(c) - target);
+    if (e < err) { err = e; best = c; }
+  }
+  return best;
+}
 
 void main() {
-  vec2 cellF = floor(gl_FragCoord.xy / uCell);
+  vec2 cellF = floor(gl_FragCoord.xy);
   ivec2 cell = ivec2(cellF);
   int rowTop = int(uGrid.y) - 1 - cell.y;
-  vec2 local = fract(gl_FragCoord.xy / uCell);
   float h = hash(cellF);
+  float tick = floor(uTime * 1.2 + h * 37.0);
+  int jx = cell.x + (hash(cellF + tick) > 0.997 ? int(h * 61.0) + 1 : 0);
 
   vec4 scene = texelFetch(uScene, cell, 0);
   vec4 mask = texelFetch(uMask, ivec2(cell.x, rowTop), 0);
 
-  int band;
-  int idx;
+  // decide band, target ink density and brightness first, then pick once (one call site keeps D3D compiles short)
+  int idx = -1;
+  int band = uBandA;
+  float target = -1.0;
   float level = 0.0;
 
-  float cov = mask.a;
-  float reveal = mask.r;
-  bool type = cov > 0.02 && h < reveal * 1.08;
+  bool type = mask.r > 0.14 + 0.42 * h;
   if (type) {
+    // letters: the densest characters of the section's source, at full brightness
     band = int(mask.g * 255.0 / 32.0 + 0.5);
-    level = smoothstep(0.02, 0.55, cov);
+    target = 1.0;
+    level = 1.0;
   } else if (scene.r > 0.0) {
     band = h < uMix ? uBandB : uBandA;
-    level = scene.r;
-  } else {
-    band = uBandA;
-    vec2 d = gl_FragCoord.xy - uMouse.xy;
-    level = uMouse.z * 0.2 * exp(-dot(d, d) / (2.0 * uMouse.w * uMouse.w));
-    level += step(0.9965, h) * 0.07;
-  }
-  if (level < 0.025) { outColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
-
-  float tick = floor(uTime * 1.5 + h * 37.0);
-  int jitter = hash(cellF + tick) > 0.996 ? int(h * 61.0) + 1 : 0;
-  idx = codeAt(band, cell.x + jitter, rowTop);
-  if (idx == 0) idx = codeAt(band, cell.x + 13, rowTop + 7);
-
-  if (!type && scene.r > 0.0) {
-    // contours: where depth jumps or the silhouette ends, use a stroke that follows the edge
+    float lum = scene.r;
     float dl = texelFetch(uScene, cell + ivec2(-1, 0), 0).g;
     float dr = texelFetch(uScene, cell + ivec2(1, 0), 0).g;
     float dd = texelFetch(uScene, cell + ivec2(0, -1), 0).g;
@@ -311,21 +321,52 @@ void main() {
     float far = 1.4;
     dl = dl > 0.0 ? dl : far; dr = dr > 0.0 ? dr : far; dd = dd > 0.0 ? dd : far; du = du > 0.0 ? du : far;
     vec2 grad = vec2((dr - dl) / uCell.x, (du - dd) / uCell.y) * uCell.y;
-    if (length(grad) > 0.09) {
+    if (length(grad) > 0.5) {
+      // silhouette: a stroke that follows the edge
       float a = fract(atan(grad.y, grad.x) / 3.14159265 + 1.0);
       idx = a < 0.125 || a > 0.875 ? 124 - 32 : (a < 0.375 ? 92 - 32 : (a < 0.625 ? 45 - 32 : 47 - 32));
-      level = max(level, 0.55);
-    } else if (level < 0.16) {
-      idx = 46 - 32;
+      level = 0.55 + 0.45 * lum;
+    } else if (lum < 0.07) {
+      idx = DOT;
+      level = 0.3;
+    } else {
+      // lit solid: luminance picks ink density, so the grey comes from the characters themselves
+      target = smoothstep(0.05, 0.95, lum);
+      level = 0.42 + 0.58 * lum;
     }
+  } else {
+    vec2 d = gl_FragCoord.xy * uCell - uMouse.xy;
+    level = uMouse.z * 0.2 * exp(-dot(d, d) / (2.0 * uMouse.w * uMouse.w));
+    level += step(0.9965, h) * 0.08;
   }
+  if (level < 0.025) { outColor = vec4(0.0); return; }
+  if (idx < 0) idx = target < 0.0 ? codeAt(band, jx, rowTop) : pick(band, jx, rowTop, target, type ? 9 : 6);
+  if (idx == 0 || level < 0.025) { outColor = vec4(0.0); return; }
+  outColor = vec4(float(idx) / 255.0, level, type ? 1.0 : 0.0, 1.0);
+}
+`;
 
+// Compose pass: draws each cell's character from the atlas at full resolution.
+export const COMPOSE = /* glsl */ `#version 300 es
+precision highp float;
+uniform sampler2D uCells;
+uniform sampler2D uAtlas;
+uniform vec2 uCell;
+uniform float uFade;
+out vec4 outColor;
+
+void main() {
+  vec2 cellF = floor(gl_FragCoord.xy / uCell);
+  vec4 c = texelFetch(uCells, ivec2(cellF), 0);
+  if (c.g < 0.01) { outColor = vec4(0.0, 0.0, 0.0, 1.0); return; }
+  int idx = int(c.r * 255.0 + 0.5);
+  vec2 local = fract(gl_FragCoord.xy / uCell);
+  bool type = c.b > 0.5;
+  if (type) local = clamp((local - 0.5) * vec2(0.84, 0.72) + 0.5, 0.0, 0.999);
   vec2 slot = vec2(float(idx % 16), float(idx / 16));
-  vec2 auv = (slot + vec2(local.x, 1.0 - local.y)) / vec2(16.0, 6.0);
-  float g = texture(uAtlas, auv).r;
-  // a faint cell fill under the characters keeps letterforms and silhouettes legible
-  float fill = type ? 0.3 : (scene.r > 0.0 ? 0.07 * smoothstep(0.2, 0.9, level) : 0.0);
-  float v = max(g, fill) * pow(level, 0.85) * uFade;
-  outColor = vec4(vec3(v), 1.0);
+  float g = texture(uAtlas, (slot + vec2(local.x, 1.0 - local.y)) / vec2(16.0, 6.0)).r;
+  // letters: heavier strokes, so each word reads as a solid shape made of characters
+  g = min(1.0, g * (type ? 1.9 : 1.45));
+  outColor = vec4(vec3(g * c.g * uFade), 1.0);
 }
 `;

@@ -18,7 +18,7 @@ const email = 'bananasmoothieguy@gmail.com';
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
       <canvas class="field" data-field aria-hidden="true"></canvas>
-      <img class="field__fallback" src="/glyphs/fallback.png" alt="" width="662" height="662" decoding="async" fetchpriority="low" />
+      <img class="field__fallback" src="/glyphs/fallback.png" alt="" width="641" height="691" decoding="async" fetchpriority="low" />
       <div class="hero__in wrap grid">
         <div class="hero__slot slot" data-obj="0" role="img" aria-label="A cluster of agents orbiting one centre, drawn with characters from the Orca host code of Multiagent Council."></div>
         <div class="hero__intro">
@@ -32,7 +32,7 @@ const email = 'bananasmoothieguy@gmail.com';
             <a class="link" href="https://github.com/Toom68">github.com/Toom68</a>
           </div>
         </div>
-        <GlyphType as="h1" id="hero-title" class="hero__title" band={0} text="I run AI agents. I check their work." lines={['I run AI agents.', 'I check their work.']} />
+        <GlyphType as="h1" id="hero-title" class="hero__title" band={0} text="I run AI agents. I check their work." lines={['I run', 'AI agents.', 'I check', 'their work.']} />
       </div>
     </section>
 
@@ -155,33 +155,28 @@ const email = 'bananasmoothieguy@gmail.com';
 </Base>
 
 <style>
-  /* hero */
+  /* hero: object and headline never share space; the headline is four short lines so each word reads at once */
   .hero__in {
     min-height: 100svh;
-    padding-top: calc(var(--bar-h) + 1.5rem);
-    padding-bottom: clamp(2rem, 9vh, 5.5rem);
+    padding-top: calc(var(--bar-h) + 1rem);
+    padding-bottom: 2rem;
     grid-template-rows: auto auto auto;
     align-content: start;
-    row-gap: 1.5rem;
+    row-gap: 1.25rem;
   }
 
   .hero__slot {
     grid-column: 1 / -1;
     grid-row: 1;
-    width: min(68%, 20rem);
+    width: min(56vw, 21rem);
     justify-self: center;
   }
 
   :global(.hero__title) {
     grid-column: 1 / -1;
     grid-row: 2;
-    font-size: var(--t-hero);
-  }
-
-  @media (max-width: 639px) {
-    :global(.hero__title) {
-      font-size: 19vw;
-    }
+    font-size: min(19vw, 7.6rem);
+    line-height: 0.9;
   }
 
   .hero__intro {
@@ -196,16 +191,10 @@ const email = 'bananasmoothieguy@gmail.com';
   }
 
   .hero__lede {
-    margin-top: 1rem;
+    margin-top: 0.75rem;
     font-size: var(--t-lede);
     line-height: 1.4;
     letter-spacing: -0.01em;
-    text-wrap: pretty;
-  }
-
-  .hero__sub {
-    margin-top: 0.9rem;
-    color: var(--fg-2);
     text-wrap: pretty;
   }
 
@@ -214,36 +203,40 @@ const email = 'bananasmoothieguy@gmail.com';
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem 1.75rem;
-    margin-top: 1.75rem;
+    margin-top: 1.25rem;
   }
 
   @media (min-width: 1024px) {
     .hero__in {
       height: 100svh;
-      min-height: 44rem;
+      min-height: 40rem;
+      padding-top: calc(var(--bar-h) + 1.5rem);
+      padding-bottom: clamp(2rem, 6vh, 4rem);
       grid-template-rows: 1fr auto;
       align-content: stretch;
-      row-gap: clamp(1rem, 3vh, 2.5rem);
+      row-gap: clamp(1rem, 3vh, 2rem);
     }
 
     .hero__slot {
       grid-column: 7 / -1;
       grid-row: 1 / -1;
       align-self: center;
-      justify-self: center;
+      justify-self: end;
       width: auto;
-      height: min(100%, 44vw);
+      height: min(100%, 48vw);
       max-height: 100%;
       max-width: 100%;
     }
 
-    .hero__intro {
-      grid-column: 1 / span 5;
+    :global(.hero__title) {
+      grid-column: 1 / span 6;
       grid-row: 1;
-      align-self: center;
+      align-self: end;
+      font-size: min(11.5vw, 14.5vh);
     }
 
-    :global(.hero__title) {
+    .hero__intro {
+      grid-column: 1 / span 5;
       grid-row: 2;
     }
   }
@@ -430,7 +423,7 @@ const email = 'bananasmoothieguy@gmail.com';
 
   :global(.contact__title) {
     grid-column: 1 / -1;
-    font-size: clamp(3.2rem, 0.8rem + 8.8vw, 10.5rem);
+    font-size: max(17vw, 3.2rem);
     line-height: 0.88;
     max-width: 14ch;
   }
@@ -492,6 +485,12 @@ const email = 'bananasmoothieguy@gmail.com';
   .contact__slot {
     width: min(70%, 22rem);
     margin-inline: auto;
+  }
+
+  @media (min-width: 640px) {
+    :global(.contact__title) {
+      font-size: clamp(3.2rem, 0.8rem + 8.8vw, 10.5rem);
+    }
   }
 
   @media (min-width: 1024px) {
