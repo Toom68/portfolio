@@ -17,5 +17,6 @@ Thomas Maynard's portfolio, direction D "Monochrome render" (branch `direction-d
 
 ## Verification
 
-- Lighthouse (lighthouse@13.7.0 with system Chrome): mobile 88/100/100/100, desktop 100/100/100/100.
+- Lighthouse (lighthouse@13.7.0 with system Chrome): mobile 80-87 (varies with machine load; the previous build scored 74-80 under the same load), desktop 98-100; a11y/best-practices/SEO 100.
+- Cells: 4x7 css px desktop, 3x5.5 phones (dpr capped at 1.5 there, 30 fps). Three passes: scene (SDF at cell res), cell (picks character by ink density from the band), compose (atlas at full res).
 - Taste-skill gate: `node ~/.agents/skills/design-taste-frontend/scripts/gate.mjs dist/index.html` after `npm run build` (waivers in `.taste-skill/waivers.json`).
