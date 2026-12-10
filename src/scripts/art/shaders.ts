@@ -59,7 +59,7 @@ const vec3 WHITE = vec3(1.0, 0.97, 0.93);
 // The orca: markings built from brightness (white patches burn, black body glows faintly),
 // volume from the blurred mask as a height field, spectral light drifting through the body,
 // and focus that falls off toward the rim and the tail.
-vec4 orcaAt(vec2 m, float t, float sharpTail, float spectralAmt, vec3 tint) {
+vec4 orcaAt(vec2 m, float t, float sharpTail, float spectralAmt, vec3 tint, float bodyLift) {
   if (m.x < 0.0 || m.x > 1.0 || m.y < 0.0 || m.y > 1.0) return vec4(0.0);
   float tail = smoothstep(0.42, 1.0, m.x);
   float d = sin(m.x * 5.0 - t * 1.6) * 0.055 * tail * tail + sin(t * 0.6) * 0.008;
@@ -84,15 +84,15 @@ vec4 orcaAt(vec2 m, float t, float sharpTail, float spectralAmt, vec3 tint) {
   vec3 spec2 = mix(tint, spectral(band + 0.45), spectralAmt);
   vec3 dark = spec * (0.14 + 0.3 * core) + AMBER * d1 * 0.16 * spectralAmt + CYAN * d2 * 0.12 + spec2 * rim * 0.42;
   vec3 bright = mix(WHITE, spec, 0.14) * (1.5 + 0.45 * d1);
-  vec3 col = mix(dark, bright, white) * body;
+  vec3 col = mix(dark + tint * bodyLift * (0.6 + 0.6 * core), bright, white) * body;
   // a faint inner glow just outside the silhouette, so the light seems to spill out of the figure
   col += spec * smoothstep(0.02, 0.25, h) * (1.0 - body) * 0.08;
-  float focus = smoothstep(0.0, 0.22, h) * (1.0 - 0.6 * smoothstep(0.74, 1.0, s.x) * sharpTail);
+  float focus = mix(1.0, smoothstep(0.0, 0.22, h), sharpTail) * (1.0 - 0.6 * smoothstep(0.74, 1.0, s.x) * sharpTail);
   focus = max(focus, white * 0.85);
   return vec4(col, clamp(focus, 0.0, 1.0));
 }
 
-vec4 kindOrca(vec2 q, float t) { return orcaAt(q, t, 1.0, 1.0, AMBER); }
+vec4 kindOrca(vec2 q, float t) { return orcaAt(q, t, 1.0, 1.0, AMBER, 0.0); }
 
 // Headline letters are drawn crisp in the glyph pass; here they only feed a soft aura in their colour.
 vec4 kindType(vec2 q, float t, vec4 uv, vec3 ta, vec3 tb) {
@@ -102,57 +102,59 @@ vec4 kindType(vec2 q, float t, vec4 uv, vec3 ta, vec3 tb) {
 }
 
 vec4 kindPod(vec2 q, float t, float aspect) {
+  // three large orcas swimming past at different depths; the nearest is sharp, the far one soft
   vec2 p = vec2(q.x * aspect, q.y);
   vec4 acc = vec4(0.0);
   float wsum = 0.0;
-  for (int k = 0; k < 4; k++) {
+  for (int k = 0; k < 3; k++) {
     float fk = float(k);
-    float size = 0.26 + 0.2 * fract(fk * 0.618 + 0.45);           // height units
-    float speed = 0.01 + 0.012 * size;
-    float span = aspect + size * 2.5 * 1.2;
-    float x = mod(fk * 0.29 * span - t * speed, span) - size * 2.5 * 0.6;
-    float y = 0.06 + 0.5 * fract(fk * 0.37 + 0.1);
-    vec2 m = (p - vec2(x, y)) / vec2(size * 2.5, size);
-    vec4 o = orcaAt(m, t + fk * 1.3, 0.4, 0.25, CYAN);
-    float depth = smoothstep(0.28, 0.42, size);
-    o.a *= mix(0.25, 1.0, depth);
-    o.rgb *= mix(0.6, 1.0, depth);
+    float size = 0.58 - 0.12 * fk;                               // height units
+    float speed = 0.012 + 0.008 * size;
+    float span = aspect + size * 2.38 * 1.1;
+    float x = mod(fk * 0.38 * span - t * speed, span) - size * 2.38 * 0.55;
+    float y = 0.06 + fk * 0.2;
+    vec2 m = (p - vec2(x, y)) / vec2(size * 2.38, size);
+    vec4 o = orcaAt(m, t + fk * 1.3, 0.12 + fk * 0.35, 0.3, CYAN, 0.32);
+    float near = 1.0 - fk * 0.3;
+    o.rgb *= 0.75 + 0.35 * near;
     float w = dot(o.rgb, vec3(0.333));
     acc.rgb += o.rgb; acc.a += o.a * w; wsum += w;
   }
   return vec4(acc.rgb, wsum > 0.0 ? acc.a / wsum : 1.0);
 }
 
-vec2 nodeP(float fi, vec2 C, float R, float t) {
-  float a = fi / 15.0 * TAU + t * 0.04;
-  return C + vec2(cos(a) * R * 1.45, sin(a) * R);
+vec2 nodeP(float fi, vec2 C, float R) {
+  float a = fi / 15.0 * TAU - 1.5708;
+  return C + vec2(cos(a) * R * 1.5, sin(a) * R);
 }
 
+// Fifteen separate reviewer seats on a ring, one scribe in the middle, and pulses carrying findings
+// from the seats to the scribe. Hard-edged discs keep the structure readable; bloom adds atmosphere.
 vec4 kindCouncil(vec2 q, float t, float aspect) {
   vec2 p = vec2(q.x * aspect, q.y);
-  vec2 C = vec2(0.5 * aspect, 0.46);
-  float R = 0.33;
+  vec2 C = vec2(0.5 * aspect, 0.47);
+  float R = 0.36;
   vec3 col = vec3(0.0);
+  float ring = abs(length((p - C) / vec2(1.5, 1.0)) - R);
+  col += VIOLET * smoothstep(0.012, 0.0, ring) * 0.18;
   for (int i = 0; i < 15; i++) {
     float fi = float(i);
-    vec2 ni = nodeP(fi, C, R, t);
-    vec2 nj = nodeP(mod(fi + 4.0, 15.0), C, R, t);
-    vec3 nc = mix(AMBER, PINK, 0.5 + 0.5 * sin(fi * 1.7 + t * 0.2));
+    vec2 ni = nodeP(fi, C, R);
+    vec3 nc = mix(AMBER, PINK, 0.5 + 0.5 * sin(fi * 1.7));
     float dn = length(p - ni);
-    float node = exp(-dn * dn / 0.0011) * 1.1;
+    float seat = smoothstep(0.05, 0.036, dn);
+    float lit = 0.8 + 0.5 * smoothstep(0.85, 1.0, fract(t * 0.22 + fi * 0.37 + 0.5));
     float s;
     float ds = segDist(p, ni, C, s);
-    float spoke = exp(-ds * ds / 0.00012) * 0.07;
-    float pulse = exp(-pow(s - fract(t * 0.22 + fi * 0.37), 2.0) / 0.003) * exp(-ds * ds / 0.0003);
-    float s2;
-    float dc = segDist(p, ni, nj, s2);
-    bool challenge = (i == 2 || i == 7 || i == 11);
-    float chord = exp(-dc * dc / 0.00012) * (challenge ? 0.28 : 0.045);
-    float pk = exp(-pow(s2 - fract(t * 0.15 + fi * 0.21), 2.0) / 0.003) * exp(-dc * dc / 0.0003) * (challenge ? 1.0 : 0.3);
-    col += nc * (node + spoke + pulse * 0.8) + (challenge ? WHITE : VIOLET) * (chord + pk);
+    float spoke = smoothstep(0.008, 0.0, ds) * step(0.06, length(p - ni)) * 0.1;
+    // a finding travels from the seat to the scribe
+    float ph = fract(t * 0.22 + fi * 0.37);
+    vec2 pp = mix(ni, C, ph);
+    float pulse = smoothstep(0.026, 0.012, length(p - pp)) * smoothstep(0.0, 0.08, ph) * smoothstep(1.0, 0.85, ph);
+    col += nc * (seat * 1.25 * lit + spoke) + WHITE * pulse * 1.3;
   }
-  float dcen = length(p - C);
-  col += WHITE * exp(-dcen * dcen / 0.0035) * (1.1 + 0.2 * sin(t * 2.0));
+  float dc = length(p - C);
+  col += WHITE * (smoothstep(0.085, 0.07, dc) * (1.35 + 0.15 * sin(t * 2.0)) + smoothstep(0.13, 0.085, dc) * 0.12);
   return vec4(col, 1.0);
 }
 
@@ -271,9 +273,10 @@ void main() {
   float vign = smoothstep(1.0, 0.15, length(vq * vec2(1.0, 1.3)));
   vec3 farC = mix(uField, mix(uField, VIOLET, 0.55), smoothstep(0.3, 0.8, fbm(p * 0.0011 - t * 0.01)));
   vec3 col = farC * (0.03 + 0.12 * shafts) * vign;
-  float wI = dot(col, vec3(0.333));
-  float fSum = wI * 0.2;
-  float iSum = wI;
+  float bgKeep = 1.0;
+  vec3 objCol = vec3(0.0);
+  float fSum = 0.0;
+  float iSum = 0.0;
 
   for (int i = 0; i < 8; i++) {
     if (i >= uCount) break;
@@ -291,7 +294,7 @@ void main() {
     else if (k == 6) o = kindWave(q, t, aspect);
     else o = kindRiver(q, t, aspect);
     // glyphs carry the light now (no fill behind them), so the project objects need more of it
-    if (k >= 3) o.rgb *= k == 4 ? 2.2 : 1.6;
+    if (k >= 3) o.rgb *= k == 4 ? 1.45 : 1.6;
     // fade toward the bottom edge so headings below stay readable, and at the frame edges
     float edge = smoothstep(0.0, 0.05, q.x) * smoothstep(1.0, 0.95, q.x) * smoothstep(0.0, 0.04, q.y) * smoothstep(1.0, 0.94, q.y);
     if (k == 1) edge = 1.0;
@@ -300,11 +303,17 @@ void main() {
     float reveal = smoothstep(h - 0.06, h, ig * 1.08);
     float flash = (reveal - smoothstep(h, h + 0.08, ig * 1.08)) * step(ig, 0.999);
     o.rgb = o.rgb * reveal * edge + vec3(1.0, 0.95, 0.9) * flash * step(0.02, dot(o.rgb, vec3(1.0))) * 0.6;
+    if (k >= 3) bgKeep = min(bgKeep, 1.0 - 0.7 * smoothstep(0.0, 0.08, min(min(q.x, 1.0 - q.x), min(q.y, 1.0 - q.y))));
     float w = dot(o.rgb, vec3(0.333));
-    col += o.rgb;
+    objCol += o.rgb;
     fSum += o.a * w;
     iSum += w;
   }
+  col *= bgKeep;
+  float wI = dot(col, vec3(0.333));
+  fSum += wI * 0.2;
+  iSum += wI;
+  col += objCol;
 
   float dm = length(p - uMouse);
   float ml = exp(-dm * dm / (2.0 * 170.0 * 170.0));
@@ -366,10 +375,12 @@ void main() {
   vec2 tq = vec2(0.0);
   vec2 oq = vec2(-1.0);
   int osrc = 0;
+  bool objIn = false;
   for (int i = 0; i < 8; i++) {
     if (i >= uCount) break;
     vec4 r = uRect[i];
     if (cssP.x >= r.x && cssP.x <= r.x + r.z && cssP.y >= r.y && cssP.y <= r.y + r.w) src = uSrc[i];
+    if (uKind[i] >= 3 && cssP.x >= r.x && cssP.x <= r.x + r.z && cssP.y >= r.y && cssP.y <= r.y + r.w) objIn = true;
     if (uKind[i] == 0 && pxP.x >= r.x && pxP.x <= r.x + r.z && pxP.y >= r.y && pxP.y <= r.y + r.w) { oq = (pxP - r.xy) / r.zw; osrc = uSrc[i]; }
     if (uKind[i] == 1 && pxP.x >= r.x - 12.0 && pxP.x <= r.x + r.z + 12.0 && pxP.y >= r.y - 12.0 && pxP.y <= r.y + r.w + 12.0) {
       vec2 q = (pxP - r.xy) / r.zw;
@@ -392,6 +403,19 @@ void main() {
   vec3 blurred = mix(near, wide, 0.3) * 0.5;
   vec3 col3 = mix(blurred, sharp, focus) + near * 0.06 + wide * 0.22;
 
+  // project objects use a finer grid of glyphs too, so their shapes read as forms rather than a text cloud
+  if (objIn) {
+    vec2 cellF = uCellDev * 0.62;
+    vec2 cfF = fc / cellF;
+    vec2 ctF = floor(cfF);
+    vec2 cpx = (ctF + 0.5) * cellF;
+    vec4 cF = textureLod(uCells, vec2(cpx.x / (uGrid.x * uCellDev.x), 1.0 - cpx.y / (uGrid.y * uCellDev.y)), 0.0);
+    vec3 lightF = cF.rgb * 4.0;
+    float gF = glyphAt(ctF, fract(cfF), src, uScroll * 1.6);
+    float gF2 = pow(gF, mix(1.0, 0.5, clamp(dot(lightF, vec3(0.333)) * 0.7, 0.0, 1.0)));
+    col3 = mix(mix(near, wide, 0.3) * 0.5, lightF * gF2 * 2.0, cF.a) + near * 0.06 + wide * 0.22;
+  }
+
   // the hero orca: a finer grid of glyphs inside a crisp silhouette, lit by the cell pass
   if (oq.x >= 0.0) {
     float tail = smoothstep(0.42, 1.0, oq.x);
@@ -411,6 +435,9 @@ void main() {
       float gF2 = pow(gF, mix(1.0, 0.5, clamp(dot(lightF, vec3(0.333)) * 0.7, 0.0, 1.0)));
       vec3 orc = mix(mix(near, wide, 0.3) * 0.5, lightF * gF2 * 2.0, cF.a);
       col3 = mix(col3, orc + wide * 0.2, body);
+      // the white markings drawn at pixel resolution: a clean, bright eye patch, chin and belly
+      float whiteM = smoothstep(0.55, 0.85, OM.g) * body;
+      col3 += vec3(1.0, 0.98, 0.95) * whiteM * (0.32 + gF2 * 1.1);
     }
   }
 

@@ -13,7 +13,7 @@ const BODY =
   'C90 290 60 272 40 250 Z';
 const FLIPPER = 'M225 315 C230 350 255 395 300 412 C330 422 352 410 345 385 C338 355 318 330 300 318 Z';
 // the white markings: eye patch, chin, belly and the flank lobe that sweeps up toward the tail
-const EYE = 'M146 197 C164 175 226 168 280 181 C266 201 212 212 168 209 C151 207 142 202 146 197 Z';
+const EYE = 'M138 197 C158 168 234 158 296 175 C280 203 216 218 166 214 C147 212 133 205 138 197 Z';
 const BELLY = 'M30 238 C70 258 140 284 230 302 C320 316 430 318 520 304 C580 292 630 262 712 228 C700 262 670 296 630 330 C560 380 400 390 260 380 C140 370 60 330 20 262 Z';
 
 function layer(draw: (ctx: CanvasRenderingContext2D) => void, filter = 'none') {
