@@ -28,15 +28,14 @@ const rows = [
       <span class="seq__meta num"><span class="dim">tempo</span> 104 bpm</span>
       <span class="seq__meta num seq__pos" aria-hidden="true"><span class="dim">step</span> <span data-pos>01</span>/16</span>
     </div>
-    <div class="seq__grid" role="grid" aria-label="Drum pattern, 5 instruments by 16 steps. Use arrow keys to move and Enter to toggle." data-grid>
+    <div class="seq__grid" role="group" aria-label="Drum pattern, 5 instruments by 16 steps. Arrow keys move between steps, Enter toggles one." data-grid>
       {
         rows.map((r, ri) => (
-          <div class="seq__row" role="row">
-            <span class="seq__name mono" role="rowheader">{r.name}</span>
+          <div class="seq__row" role="group" aria-label={r.name}>
+            <span class="seq__name mono" aria-hidden="true">{r.name}</span>
             {r.steps.map((v, si) => (
               <button
                 type="button"
-                role="gridcell"
                 class:list={['cell', { 'cell--beat': si % 4 === 0 }]}
                 style={v ? `--v:${v}` : undefined}
                 aria-pressed={v ? 'true' : 'false'}
@@ -180,7 +179,7 @@ const rows = [
 
   @media (max-width: 479px) {
     .seq__row {
-      grid-template-columns: 3.4rem repeat(16, minmax(0, 1fr));
+      grid-template-columns: 4rem repeat(16, minmax(0, 1fr));
       gap: 2px;
     }
 

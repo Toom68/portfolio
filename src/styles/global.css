@@ -245,6 +245,7 @@ button {
   font-family: var(--mono);
   font-size: var(--t-mono-s);
   line-height: 1.4;
+  white-space: nowrap;
   color: var(--fg-3);
   transition:
     color 0.2s,

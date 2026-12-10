@@ -51,7 +51,7 @@ const latY = (lat: number) => ((-27.4 - lat) / 0.13) * H;
 <Panel fig="05" label="brisbane sentinel" caption="An illustration of the idea, not live data. The real app tracks every TransLink vehicle." data-map>
   <span slot="aux" class="mono map__aux num" data-map-coord aria-hidden="true">27.467°S 153.021°E</span>
   <div class="map">
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Illustrated map of inner Brisbane: the river, transit routes with moving vehicles, and dataset points." data-map-svg>
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustrated map of inner Brisbane: the river, transit routes with moving vehicles, and dataset points." data-map-svg>
       <g class="map__grat">
         {lons.map((l) => <line x1={lonX(l)} y1="0" x2={lonX(l)} y2={H} />)}
         {lats.map((l) => <line x1="0" y1={latY(l)} x2={W} y2={latY(l)} />)}
@@ -96,6 +96,12 @@ const latY = (lat: number) => ((-27.4 - lat) / 0.13) * H;
     width: 100%;
     height: auto;
     cursor: crosshair;
+  }
+
+  @media (max-width: 559px) {
+    .map svg {
+      aspect-ratio: 5 / 4;
+    }
   }
 
   .map__grat line {
@@ -195,9 +201,9 @@ const latY = (lat: number) => ((-27.4 - lat) / 0.13) * H;
     type Veh = { el: SVGRectElement; pts: Float32Array; u: number; speed: number };
     const vehicles: Veh[] = [];
 
-    root.querySelectorAll<SVGPathElement>('.route').forEach((path, ri) => {
+    const build = () => root.querySelectorAll<SVGPathElement>('.route').forEach((path, ri) => {
       const len = path.getTotalLength();
-      const N = 240;
+      const N = 120;
       const pts = new Float32Array(N * 2);
       for (let i = 0; i < N; i++) {
         const p = path.getPointAtLength((i / (N - 1)) * len);
@@ -237,7 +243,6 @@ const latY = (lat: number) => ((-27.4 - lat) / 0.13) * H;
       for (const v of vehicles) v.u += v.speed * dt;
       place();
     });
-    place();
 
     svg.addEventListener('pointermove', (e) => {
       const pt = svg.createSVGPoint();
@@ -255,6 +260,17 @@ const latY = (lat: number) => ((-27.4 - lat) / 0.13) * H;
     });
     svg.addEventListener('pointerleave', () => cross.classList.remove('is-on'));
 
-    whileVisible(root, () => !reducedMotion.matches && l.start(), () => l.stop());
+    whileVisible(
+      root,
+      () => {
+        if (!vehicles.length) {
+          build();
+          place();
+        }
+        if (!reducedMotion.matches) l.start();
+      },
+      () => l.stop(),
+      '200px 0px',
+    );
   });
 </script>

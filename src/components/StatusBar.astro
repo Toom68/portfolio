@@ -36,6 +36,9 @@ const nav = [
         }
       </ul>
     </nav>
+    <button type="button" class="bar__jump mono" data-open-palette aria-label="Jump to (press slash)">
+      <kbd aria-hidden="true">/</kbd><span class="bar__jump-l">jump</span>
+    </button>
   </div>
   <div class="bar__progress" aria-hidden="true"><span data-progress></span></div>
 </header>
@@ -159,6 +162,45 @@ const nav = [
     background: var(--signal);
     transform: scaleX(var(--p, 0));
     transform-origin: left;
+  }
+
+  .bar__jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--fg-3);
+    padding-block: 0.4rem;
+    transition: color 0.2s;
+  }
+
+  .bar__jump:hover {
+    color: var(--fg);
+  }
+
+  .bar__jump kbd {
+    display: inline-grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 1px solid var(--line-2);
+    font-family: var(--mono);
+    font-size: var(--t-mono-s);
+    color: var(--fg-2);
+    transition: border-color 0.2s;
+  }
+
+  .bar__jump:hover kbd {
+    border-color: var(--signal);
+  }
+
+  .bar__jump-l {
+    display: none;
+  }
+
+  @media (min-width: 1200px) {
+    .bar__jump-l {
+      display: inline;
+    }
   }
 
   @media (max-width: 559px) {

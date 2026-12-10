@@ -41,6 +41,12 @@ export function loop(fn: (dt: number, now: number) => void) {
   };
 }
 
+/** Defer non-essential work until the page has loaded and settled. */
+export function afterLoad(fn: () => void, delay = 400) {
+  const go = () => window.setTimeout(fn, delay);
+  document.readyState === 'complete' ? go() : window.addEventListener('load', go, { once: true });
+}
+
 export const pad = (n: number, w = 2) => String(Math.floor(n)).padStart(w, '0');
 
 export function brisbaneTime(d = new Date()) {

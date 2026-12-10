@@ -1,4 +1,4 @@
-import { loop, reducedMotion, whileVisible } from './util';
+import { afterLoad, loop, reducedMotion, whileVisible } from './util';
 
 type Kind = 'brief' | 'work' | 'rework' | 'review' | 'reject' | 'ship';
 interface Ev {
@@ -311,6 +311,7 @@ export function initScope(root: HTMLElement) {
   }
 
   sched.until(now + 10);
+  updateStates(now);
   const l = loop(frame);
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
@@ -331,6 +332,6 @@ export function initScope(root: HTMLElement) {
   document.fonts?.ready.then(() => draw());
 
   const run = () => (reducedMotion.matches ? frame(0) : l.start());
-  whileVisible(root, run, () => l.stop());
+  afterLoad(() => whileVisible(root, run, () => l.stop()), 900);
   reducedMotion.addEventListener('change', () => (reducedMotion.matches ? l.stop() : l.start()));
 }

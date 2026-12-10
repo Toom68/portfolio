@@ -8,11 +8,34 @@ import Sequencer from './viz/Sequencer.astro';
 import SentinelMap from './viz/SentinelMap.astro';
 
 const gh = (r: string) => `https://github.com/Toom68/${r}`;
+const toc = [
+  { id: 'council', name: 'Multiagent Council', kind: 'agent review' },
+  { id: 'skills', name: 'Orca skills', kind: 'agent ops' },
+  { id: 'jobhire', name: 'auto-job-hire-mcp', kind: 'mcp server' },
+  { id: 'cadence', name: 'Cadence', kind: 'desktop app' },
+  { id: 'sentinel', name: 'Brisbane Sentinel', kind: 'data console' },
+];
 ---
 
 <section class="work" id="work" data-section="01 work" aria-labelledby="work-title">
   <div class="wrap">
     <SectionHead no="01" id="work-title" title="Work" note="Five projects, all public on GitHub. Agent tooling first." />
+
+    <nav class="toc" aria-label="Projects">
+      <ol class="toc__list">
+        {
+          toc.map((t, i) => (
+            <li class="rv" style={`--d:${i}`}>
+              <a href={`#${t.id}`} class="toc__a">
+                <span class="toc__no mono num">0{i + 1}</span>
+                <span class="toc__name">{t.name}</span>
+                <span class="toc__kind mono">{t.kind}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
 
     <Project
       id="council"
@@ -155,3 +178,87 @@ const gh = (r: string) => `https://github.com/Toom68/${r}`;
     </Project>
   </div>
 </section>
+
+<style>
+  .toc {
+    margin-bottom: clamp(3.5rem, 8vw, 7rem);
+  }
+
+  .toc__list {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+
+  .toc__list li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .toc__a {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.85rem 0;
+    transition: color 0.2s;
+  }
+
+  .toc__a::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -1px;
+    height: 1px;
+    background: var(--signal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease-out);
+  }
+
+  .toc__a:hover::before,
+  .toc__a:focus-visible::before {
+    transform: scaleX(1);
+  }
+
+  .toc__no {
+    color: var(--fg-3);
+    transition: color 0.2s;
+  }
+
+  .toc__a:hover .toc__no {
+    color: var(--signal);
+  }
+
+  .toc__name {
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .toc__kind {
+    color: var(--fg-3);
+  }
+
+  @media (min-width: 900px) {
+    .toc__list {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      border-top: 0;
+    }
+
+    .toc__list li {
+      border-bottom: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .toc__a {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+      padding: 0.85rem 0 0;
+    }
+
+    .toc__no {
+      margin-bottom: 1.5rem;
+    }
+  }
+</style>
