@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# taste-skill gate artefacts (waivers are kept)
+.taste-skill/*
+!.taste-skill/waivers.json
