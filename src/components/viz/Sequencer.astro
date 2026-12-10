@@ -1,38 +1,35 @@
 ---
 import { Image } from 'astro:assets';
-import Panel from '../Panel.astro';
 import shot from '../../assets/cadence-midnight-main.png';
 
 // "Pocket drums" from Cadence's demo song, read off the pattern editor in the screenshot. Values are velocity.
 const rows = [
-  { name: 'kick', steps: [1, 0, 0, 0, 0, 0, 0.8, 0, 1, 0, 0, 0.8, 0, 0, 0, 0] },
-  { name: 'snare', steps: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0.6, 0, 0, 1, 0, 0, 0] },
-  { name: 'closed hat', steps: [0.8, 0, 0.7, 0, 0.8, 0, 0.7, 0, 0.8, 0, 0.7, 0, 0.8, 0.6, 0, 0] },
-  { name: 'open hat', steps: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.7, 0] },
-  { name: 'clap', steps: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.7, 0, 0, 0] },
+  { name: 'Kick', steps: [1, 0, 0, 0, 0, 0, 0.8, 0, 1, 0, 0, 0.8, 0, 0, 0, 0] },
+  { name: 'Snare', steps: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0.6, 0, 0, 1, 0, 0, 0] },
+  { name: 'Hat', steps: [0.8, 0, 0.7, 0, 0.8, 0, 0.7, 0, 0.8, 0, 0.7, 0, 0.8, 0.6, 0, 0] },
+  { name: 'Open hat', steps: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.7, 0] },
+  { name: 'Clap', steps: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.7, 0, 0, 0] },
 ];
 ---
 
-<Panel fig="04" label="cadence, midnight theme" caption="Top: the real app. Below: its demo song's drum pattern, rebuilt in the browser so you can play it. Click steps to change it." data-seq>
-  <span slot="aux" class="mono seq__ver">v1.4.0</span>
+<div class="seqwrap" data-seq>
   <div class="seq__shot">
-    <Image src={shot} alt="Cadence's main window: an arranger with drum, bass, keys and melody tracks above a drum step grid." widths={[480, 760, 1000, 1456]} sizes="(min-width: 1024px) 58vw, 100vw" loading="lazy" />
+    <Image src={shot} alt="Cadence's main window: an arranger with drum, bass, keys and melody tracks above a drum step grid." widths={[480, 760, 1000, 1456]} sizes="(min-width: 1024px) 36rem, 100vw" loading="lazy" />
   </div>
   <div class="seq">
-    <div class="seq__bar mono">
+    <div class="seq__bar">
       <button type="button" class="seq__play" data-play aria-pressed="false">
         <span class="seq__icon" aria-hidden="true"></span>
-        <span data-play-label>play sound</span>
+        <span data-play-label>Play the demo beat</span>
       </button>
-      <span class="seq__meta"><span class="dim">pattern</span> pocket drums</span>
-      <span class="seq__meta num"><span class="dim">tempo</span> 104 bpm</span>
-      <span class="seq__meta num seq__pos" aria-hidden="true"><span class="dim">step</span> <span data-pos>01</span>/16</span>
+      <span class="seq__meta">104 bpm</span>
+      <span class="seq__meta seq__pos" aria-hidden="true">step <span data-pos>01</span></span>
     </div>
-    <div class="seq__grid" role="group" aria-label="Drum pattern, 5 instruments by 16 steps. Arrow keys move between steps, Enter toggles one." data-grid>
+    <div class="seq__grid" role="group" aria-label="Drum pattern from Cadence's demo song, 5 drums by 16 steps. Arrow keys move between steps, Enter toggles one." data-grid>
       {
         rows.map((r, ri) => (
           <div class="seq__row" role="group" aria-label={r.name}>
-            <span class="seq__name mono" aria-hidden="true">{r.name}</span>
+            <span class="seq__name" aria-hidden="true">{r.name}</span>
             {r.steps.map((v, si) => (
               <button
                 type="button"
@@ -51,57 +48,80 @@ const rows = [
       }
     </div>
   </div>
-</Panel>
+</div>
 
 <style>
-  .dim {
-    color: var(--fg-3);
-  }
-
-  .seq__ver {
-    color: var(--fg-3);
+  .seqwrap {
+    margin-top: 2rem;
   }
 
   .seq__shot {
-    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+    border-radius: 6px;
     background: #0e0f12;
   }
 
   .seq__shot img {
     width: 100%;
     height: auto;
+    filter: grayscale(1) contrast(1.05);
+    transition:
+      filter 0.5s ease,
+      transform 0.6s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .seq__shot:hover img {
+      filter: none;
+      transform: scale(1.02);
+    }
+
+    .seq__play:hover {
+      background: #fff;
+      color: #000;
+    }
+
+    .cell:hover {
+      background: #333;
+    }
   }
 
   .seq {
-    padding: 0.85rem clamp(0.85rem, 2vw, 1.25rem) clamp(1rem, 2vw, 1.4rem);
+    margin-top: 1.25rem;
   }
 
   .seq__bar {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 0.6rem 1.5rem;
+    gap: 1.25rem;
     margin-bottom: 0.9rem;
-    color: var(--fg);
+    font-size: var(--t-small);
+    color: var(--fg-2);
   }
 
   .seq__play {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
-    padding: 0.4rem 0.75rem 0.4rem 0.6rem;
-    border: 1px solid var(--signal);
-    color: var(--signal);
-    font-size: var(--t-mono);
+    gap: 0.6rem;
+    min-height: 44px;
+    padding: 0 1rem 0 0.85rem;
+    border: 1px solid #fff;
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 500;
     transition:
-      background-color 0.2s,
-      color 0.2s;
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.12s var(--ease-out);
   }
 
-  .seq__play:hover,
+  .seq__play:active {
+    transform: scale(0.97);
+  }
+
   .seq__play[aria-pressed='true'] {
-    background: var(--signal);
-    color: var(--bg);
+    background: #fff;
+    color: #000;
   }
 
   .seq__icon {
@@ -114,7 +134,7 @@ const rows = [
 
   .seq__play[aria-pressed='true'] .seq__icon {
     width: 8px;
-    height: 9px;
+    height: 10px;
     border: 0;
     border-left: 3px solid currentColor;
     border-right: 3px solid currentColor;
@@ -122,6 +142,7 @@ const rows = [
 
   .seq__pos {
     margin-left: auto;
+    font-variant-numeric: tabular-nums;
   }
 
   .seq__grid {
@@ -131,64 +152,52 @@ const rows = [
 
   .seq__row {
     display: grid;
-    grid-template-columns: 4.6rem repeat(16, minmax(0, 1fr));
+    grid-template-columns: 4.2rem repeat(16, minmax(0, 1fr));
     gap: 3px;
     align-items: center;
   }
 
   .seq__name {
     color: var(--fg-3);
-    font-size: var(--t-mono-s);
+    font-size: 0.8125rem;
     white-space: nowrap;
   }
 
   .cell {
-    position: relative;
-    aspect-ratio: 1 / 1.15;
-    min-height: 0;
-    background: #181a18;
-    transition:
-      background-color 0.12s,
-      transform 0.12s;
+    aspect-ratio: 1 / 1.2;
+    border-radius: 2px;
+    background: #161616;
+    transition: background-color 0.12s ease;
   }
 
   .cell--beat {
-    background: #1e211e;
-  }
-
-  .cell:hover {
-    background: #2a2e2a;
+    background: #202020;
   }
 
   .cell[aria-pressed='true'] {
-    background: color-mix(in srgb, var(--signal) calc(var(--v, 0.8) * 100%), #3a2a22);
+    background: rgb(255 255 255 / calc(0.35 + var(--v, 0.8) * 0.5));
   }
 
   .cell.is-col {
-    box-shadow: inset 0 0 0 1px rgb(235 232 224 / 0.28);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
   }
 
   .cell.is-hit {
-    background: var(--fg);
+    background: #fff;
   }
 
   .cell:focus-visible {
     outline-offset: 1px;
-    z-index: 1;
   }
 
   @media (max-width: 479px) {
     .seq__row {
-      grid-template-columns: 4rem repeat(16, minmax(0, 1fr));
+      grid-template-columns: 3.6rem repeat(16, minmax(0, 1fr));
       gap: 2px;
     }
 
     .seq__grid {
       gap: 2px;
-    }
-
-    .seq__name {
-      font-size: 0.625rem;
     }
   }
 </style>
@@ -323,7 +332,7 @@ const rows = [
     function setSound(on: boolean) {
       sound = on;
       play.setAttribute('aria-pressed', String(on));
-      playLabel.textContent = on ? 'stop sound' : 'play sound';
+      playLabel.textContent = on ? 'Stop the beat' : 'Play the demo beat';
       clearInterval(sched);
       if (on) {
         if (!ctx) {

@@ -1,125 +1,112 @@
 ---
-interface Spec {
-  k: string;
-  v: string;
-}
-interface Link {
-  href: string;
-  label: string;
-}
+import type { ProjectData } from '../data/projects';
+
 interface Props {
-  id: string;
-  no: string;
-  title: string;
-  kicker: string;
-  stack: string;
-  spec: Spec[];
-  links: Link[];
-  wide?: boolean;
+  p: ProjectData;
 }
 
-const { id, no, title, kicker, stack, spec, links, wide = false } = Astro.props;
+const { p } = Astro.props;
 ---
 
-<article class:list={['proj', { 'proj--wide': wide }]} id={id} aria-labelledby={`${id}-title`}>
-  <div class="rule rv-rule"></div>
-  <header class="proj__head grid">
-    <p class="proj__no mono rv"><span class="num">{no}</span><span class="proj__stack">{stack}</span></p>
-    <h3 class="proj__title rv" id={`${id}-title`} style="--d:1">{title}</h3>
-    <p class="proj__kicker rv" style="--d:2">{kicker}</p>
-  </header>
-
-  <div class="proj__body grid">
+<article class="proj" id={p.id} aria-labelledby={`${p.id}-title`}>
+  <div class="proj__in wrap grid">
+    <div class="proj__stage">
+      <div class="slot proj__slot" data-obj={p.obj} role="img" aria-label={p.objLabel}></div>
+      <p class="proj__src" aria-hidden="true">{p.src}</p>
+    </div>
     <div class="proj__text">
-      <div class="proj__copy rv" style="--d:2">
-        <slot name="copy" />
+      <p class="proj__stack">{p.stack}</p>
+      <h3 class="proj__title" id={`${p.id}-title`}>{p.title}</h3>
+      <p class="proj__kicker">{p.kicker}</p>
+      <div class="proj__copy">
+        {p.copy.map((c) => <p set:html={c} />)}
       </div>
-      <dl class="proj__spec mono rv" style="--d:3">
+      <dl class="proj__spec">
         {
-          spec.map((s) => (
+          p.spec.map((s) => (
             <div>
               <dt>{s.k}</dt>
-              <dd class="num">{s.v}</dd>
+              <dd>{s.v}</dd>
             </div>
           ))
         }
       </dl>
-      <ul class="proj__links mono rv" style="--d:4">
+      <slot />
+      <ul class="proj__links">
         {
-          links.map((l) => (
+          p.links.map((l) => (
             <li>
               <a class="link" href={l.href}>
                 {l.label}
-                <svg viewBox="0 0 10 10" aria-hidden="true">
-                  <path d="M2 8 8 2M3.5 2H8v4.5" fill="none" stroke="currentColor" stroke-width="1.2" />
-                </svg>
               </a>
             </li>
           ))
         }
       </ul>
     </div>
-    <div class="proj__viz rv" style="--d:2">
-      <slot name="viz" />
-    </div>
   </div>
 </article>
 
 <style>
   .proj {
-    padding-bottom: clamp(4.5rem, 9vw, 8.5rem);
+    padding-block: clamp(3rem, 8vh, 6rem);
   }
 
-  .proj__head {
-    padding-top: 1.1rem;
-    row-gap: 0.9rem;
-    align-items: baseline;
-  }
-
-  .proj__no {
-    grid-column: 1 / -1;
-    display: flex;
-    gap: 1.25rem;
-    color: var(--fg-3);
-  }
-
-  .proj__no .num {
-    color: var(--signal);
-  }
-
-  .proj__title {
-    grid-column: 1 / -1;
-    font-size: var(--t-h2);
-    font-weight: 500;
-    font-stretch: 90%;
-    line-height: 0.98;
-    letter-spacing: -0.035em;
-  }
-
-  .proj__kicker {
-    grid-column: 1 / -1;
-    font-size: var(--t-lede);
-    line-height: 1.35;
-    letter-spacing: -0.01em;
-    color: var(--fg-2);
-    max-width: 30ch;
-    text-wrap: balance;
-  }
-
-  .proj__body {
-    margin-top: clamp(1.75rem, 3vw, 2.5rem);
-    row-gap: 2.5rem;
+  .proj__in {
+    row-gap: 2rem;
     align-items: start;
+  }
+
+  .proj__stage {
+    grid-column: 1 / -1;
+    position: relative;
+  }
+
+  .proj__slot {
+    width: min(100%, 34rem);
+    margin-inline: auto;
+  }
+
+  .proj__src {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--fg-3);
   }
 
   .proj__text {
     grid-column: 1 / -1;
-    max-width: 34rem;
+    max-width: 36rem;
   }
 
-  .proj__copy :global(p) {
+  .proj__stack {
+    color: var(--fg-3);
+    font-size: var(--t-small);
+  }
+
+  .proj__title {
+    margin-top: 0.5rem;
+    font-size: var(--t-title);
+    font-weight: 600;
+    font-stretch: 78%;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .proj__kicker {
+    margin-top: 1rem;
+    font-size: var(--t-lede);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .proj__copy {
+    margin-top: 1.5rem;
     color: var(--fg-2);
-    text-wrap: pretty;
   }
 
   .proj__copy :global(p + p) {
@@ -127,32 +114,21 @@ const { id, no, title, kicker, stack, spec, links, wide = false } = Astro.props;
   }
 
   .proj__copy :global(strong) {
+    color: var(--fg);
     font-weight: 500;
-    color: var(--fg);
-  }
-
-  .proj__copy :global(code) {
-    font-family: var(--mono);
-    font-size: 0.86em;
-    color: var(--fg);
   }
 
   .proj__spec {
     margin-top: 2rem;
-    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 1.5rem;
+    row-gap: 0.45rem;
+    font-size: var(--t-small);
   }
 
   .proj__spec div {
-    display: grid;
-    grid-template-columns: minmax(7rem, 9.5rem) 1fr;
-    gap: 1rem;
-    padding-block: 0.55rem;
-    border-bottom: 1px solid var(--line);
-    transition: background-color 0.2s;
-  }
-
-  .proj__spec div:hover {
-    background: linear-gradient(90deg, var(--signal-soft), transparent 70%);
+    display: contents;
   }
 
   .proj__spec dt {
@@ -160,47 +136,44 @@ const { id, no, title, kicker, stack, spec, links, wide = false } = Astro.props;
   }
 
   .proj__spec dd {
-    color: var(--fg);
+    font-variant-numeric: tabular-nums;
   }
 
   .proj__links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.6rem 1.75rem;
+    gap: 0 1.5rem;
     margin-top: 1.5rem;
-    font-size: 0.8125rem;
-  }
-
-  .proj__viz {
-    grid-column: 1 / -1;
-    min-width: 0;
   }
 
   @media (min-width: 1024px) {
-    .proj__no {
-      grid-column: 1 / span 4;
-      grid-row: 1 / span 2;
-      flex-direction: column;
-      gap: 0.35rem;
+    .proj {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
     }
 
-    .proj__title {
+    .proj__stage {
       grid-column: 6 / -1;
+      grid-row: 1;
+      position: sticky;
+      top: calc(50vh - min(19vw, 40vh));
     }
 
-    .proj__kicker {
-      grid-column: 6 / -1;
-      grid-row: 2;
+    .proj__slot {
+      width: min(38vw, 80vh);
+      margin-right: 0;
+    }
+
+    .proj__src {
+      left: auto;
+      right: 0;
     }
 
     .proj__text {
-      grid-column: 1 / span 4;
-      position: sticky;
-      top: calc(var(--bar-h) + 2rem);
-    }
-
-    .proj__viz {
-      grid-column: 6 / -1;
+      grid-column: 1 / span 5;
+      grid-row: 1;
+      align-self: center;
     }
   }
 </style>

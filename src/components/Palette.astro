@@ -19,7 +19,7 @@ const commands = [
 <dialog class="pal" aria-label="Jump to" data-palette>
   <div class="pal__in">
     <div class="pal__field">
-      <span class="pal__prompt mono" aria-hidden="true">/</span>
+      <span class="pal__prompt" aria-hidden="true">/</span>
       <input
         class="pal__input"
         type="text"
@@ -33,21 +33,21 @@ const commands = [
         spellcheck="false"
         data-pal-input
       />
-      <kbd class="pal__esc mono">esc</kbd>
+      <kbd class="pal__esc">esc</kbd>
     </div>
     <ul class="pal__list" id="pal-list" role="listbox" aria-label="Results" data-pal-list>
       {
         commands.map((c, i) => (
           <li class="pal__opt" role="option" id={`pal-opt-${i}`} aria-selected="false" data-act={c.act} data-group={c.group}>
-            <span class="pal__group mono">{c.group}</span>
+            <span class="pal__group">{c.group}</span>
             <span class="pal__label">{c.label}</span>
-            <span class="pal__hint mono">{c.hint}</span>
+            <span class="pal__hint">{c.hint}</span>
           </li>
         ))
       }
     </ul>
-    <p class="pal__empty mono" data-pal-empty hidden>No match.</p>
-    <div class="pal__foot mono" aria-hidden="true">
+    <p class="pal__empty" data-pal-empty hidden>No match.</p>
+    <div class="pal__foot" aria-hidden="true">
       <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
       <span><kbd>enter</kbd> run</span>
       <span>number keys jump to sections</span>
@@ -62,7 +62,7 @@ const commands = [
     margin: 14vh auto auto;
     padding: 0;
     border: 1px solid var(--line-2);
-    background: var(--bg-1);
+    background: #0b0b0b;
     color: var(--fg);
     overflow: hidden;
   }
@@ -97,7 +97,7 @@ const commands = [
   }
 
   .pal__prompt {
-    color: var(--signal);
+    color: #fff;
   }
 
   .pal__input {
@@ -117,7 +117,7 @@ const commands = [
 
   kbd {
     font-family: var(--mono);
-    font-size: var(--t-mono-s);
+    font-size: 0.75rem;
     padding: 0.05rem 0.35rem;
     border: 1px solid var(--line-2);
     color: var(--fg-3);
@@ -153,7 +153,7 @@ const commands = [
     top: 0;
     bottom: 0;
     width: 2px;
-    background: var(--signal);
+    background: #fff;
   }
 
   .pal__group,
@@ -173,7 +173,7 @@ const commands = [
     padding: 0.65rem 1rem;
     border-top: 1px solid var(--line);
     color: var(--fg-3);
-    font-size: var(--t-mono-s);
+    font-size: 0.75rem;
   }
 
   .pal__foot kbd {

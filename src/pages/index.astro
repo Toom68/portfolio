@@ -1,25 +1,537 @@
 ---
 import Base from '../layouts/Base.astro';
-import StatusBar from '../components/StatusBar.astro';
-import Hero from '../components/Hero.astro';
-import Work from '../components/Work.astro';
-import Lab from '../components/Lab.astro';
-import More from '../components/More.astro';
-import Contact from '../components/Contact.astro';
+import Bar from '../components/Bar.astro';
+import GlyphType from '../components/GlyphType.astro';
+import Project from '../components/Project.astro';
+import Sequencer from '../components/viz/Sequencer.astro';
 import Palette from '../components/Palette.astro';
+import { projects, more } from '../data/projects';
+
+const email = 'bananasmoothieguy@gmail.com';
 ---
 
 <Base
   title="Thomas Maynard: I run AI agents and check their work"
   description="Thomas Maynard, 15, Brisbane. I build tools for running AI coding agents in parallel, and I review what they ship."
 >
-  <StatusBar />
+  <Bar />
   <main id="main">
-    <Hero />
-    <Work />
-    <Lab />
-    <More />
-    <Contact />
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero__in wrap grid">
+        <div class="hero__slot slot" data-obj="0" role="img" aria-label="A cluster of agents orbiting one centre, drawn with characters from the Orca host code of Multiagent Council."></div>
+        <div class="hero__intro">
+          <p class="hero__who">Thomas Maynard, 15, Brisbane. Looking for an internship at an AI company.</p>
+          <p class="hero__lede">
+            Most of my code is written by Devin, Claude Code and Codex running side by side in Orca. I write the brief, read
+            what comes back and decide what ships.
+          </p>
+          <p class="hero__sub">
+            Running that many agents at once is why I started building tools for it. Those tools are most of what's below.
+            Everything drawn on this page is made of characters from their source code.
+          </p>
+          <ul class="hero__links">
+            <li><a class="link" href="https://github.com/Toom68">github.com/Toom68</a></li>
+            <li><a class="link" href={`mailto:${email}`}>{email}</a></li>
+          </ul>
+        </div>
+        <GlyphType as="h1" id="hero-title" class="hero__title" band={0} text="I run AI agents. I check their work." lines={['I run AI agents.', 'I check their work.']} />
+      </div>
+    </section>
+
+    <section class="work" id="work" aria-labelledby="work-title">
+      <div class="wrap work__head">
+        <GlyphType id="work-title" class="word" band={1} text="Work" />
+        <div class="work__intro">
+          <p>Five projects, all public on GitHub. Agent tooling first.</p>
+          <ul class="work__toc">
+            {
+              projects.map((p) => (
+                <li>
+                  <a class="link" href={`#${p.id}`}>
+                    {p.title}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+      {
+        projects.map((p) => (
+          <Project p={p}>
+            {p.id === 'cadence' && <Sequencer />}
+          </Project>
+        ))
+      }
+    </section>
+
+    <section class="lab" id="lab" aria-labelledby="lab-title">
+      <div class="wrap">
+        <GlyphType id="lab-title" class="word" band={6} text="Lab" />
+      </div>
+      <div class="lab__in wrap grid">
+        <div class="lab__stage">
+          <div class="slot lab__slot" data-obj="6" role="img" aria-label="A takeaway coffee lid, drawn with characters from this site's own shader code."></div>
+        </div>
+        <div class="lab__text">
+          <p class="lab__intro">Experiments I'm running now. The repos stay private until they're finished.</p>
+          <article class="exp" aria-labelledby="exp-pay">
+            <h3 id="exp-pay">Can AI pay for itself?</h3>
+            <p>
+              Can coding agents, mostly on free models, earn US$200 in one month? That's what the subscription that runs
+              them costs. I keep full logs of everything they try.
+            </p>
+            <p class="exp__count" data-countdown="2026-12-21T23:59:59+10:00">
+              <span class="exp__k">Time left before 21 December</span>
+              <span class="exp__v" data-count>-</span>
+            </p>
+          </article>
+          <article class="exp" aria-labelledby="exp-lid">
+            <h3 id="exp-lid">The Coffee Lid Problem</h3>
+            <p>
+              Different AI models get the same engineering task: redesign a takeaway coffee lid, with research, CAD,
+              calculations and simulation. I compare how each one reads the brief, designs, uses tools, delegates and checks
+              its own work.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="more" id="more" aria-labelledby="more-title">
+      <div class="wrap">
+        <GlyphType id="more-title" class="word" band={7} text="Index" />
+      </div>
+      <div class="more__in wrap grid">
+        <div class="more__stage">
+          <div class="slot more__slot" data-obj="7" role="img" aria-label="Five small shapes turning, drawn with characters from Stanczyk Sheets' Python."></div>
+        </div>
+        <div class="more__text">
+          <p class="more__intro">Smaller and earlier projects.</p>
+          <ul class="idx">
+            {
+              more.map((it) => (
+                <li class="idx__row">
+                  <a class="idx__name" href={`https://github.com/Toom68/${it.repo}`}>
+                    {it.name}
+                  </a>
+                  <span class="idx__stack">{it.stack}</span>
+                  <span class="idx__what">{it.what}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact__in wrap grid">
+        <GlyphType id="contact-title" class="contact__title" band={2} text="I'm looking for an internship at an AI company." />
+        <div class="contact__text">
+          <p>I'd be most useful wherever agents do real work and someone has to check it. Email is the fastest way to reach me.</p>
+          <a class="mail" href={`mailto:${email}`} data-email>{email}</a>
+          <div class="contact__actions">
+            <button type="button" class="btn" data-copy={email}><span data-copy-label>Copy email address</span></button>
+            <a class="link" href="https://github.com/Toom68">GitHub: Toom68</a>
+          </div>
+          <p class="contact__time">In Brisbane it's <span data-clock>--:--:--</span> right now.</p>
+        </div>
+        <div class="contact__stage">
+          <div class="slot contact__slot" data-obj="0" role="img" aria-label="The agent cluster again, drawn with characters from the Orca host code."></div>
+        </div>
+      </div>
+    </section>
   </main>
+  <footer class="foot wrap">
+    <p>Thomas Maynard, 2026. Built in Astro by AI agents from my brief.</p>
+    <p>The objects are rendered live in WebGL from real source in my public repos.</p>
+  </footer>
   <Palette />
 </Base>
+
+<style>
+  /* hero */
+  .hero__in {
+    min-height: 100svh;
+    padding-top: calc(var(--bar-h) + 1.5rem);
+    padding-bottom: clamp(1.5rem, 4vh, 3rem);
+    grid-template-rows: auto auto auto;
+    align-content: start;
+    row-gap: 1.5rem;
+  }
+
+  .hero__slot {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: min(100%, 26rem);
+    justify-self: center;
+  }
+
+  :global(.hero__title) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: var(--t-hero);
+  }
+
+  @media (max-width: 639px) {
+    :global(.hero__title) {
+      font-size: 16.5vw;
+    }
+  }
+
+  .hero__intro {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    max-width: 34rem;
+  }
+
+  .hero__who {
+    color: var(--fg-2);
+    font-size: var(--t-small);
+  }
+
+  .hero__lede {
+    margin-top: 1rem;
+    font-size: var(--t-lede);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+  }
+
+  .hero__sub {
+    margin-top: 0.9rem;
+    color: var(--fg-2);
+    text-wrap: pretty;
+  }
+
+  .hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin-top: 1rem;
+  }
+
+  @media (min-width: 1024px) {
+    .hero__in {
+      height: 100svh;
+      min-height: 44rem;
+      grid-template-rows: 1fr auto;
+      align-content: stretch;
+      row-gap: clamp(1rem, 3vh, 2.5rem);
+    }
+
+    .hero__slot {
+      grid-column: 7 / -1;
+      grid-row: 1 / -1;
+      align-self: center;
+      justify-self: center;
+      width: auto;
+      height: min(100%, 46vw);
+      max-height: 100%;
+    }
+
+    .hero__intro {
+      grid-column: 1 / span 5;
+      grid-row: 1;
+      align-self: center;
+    }
+
+    :global(.hero__title) {
+      grid-row: 2;
+    }
+  }
+
+  /* big single-word section headings */
+  :global(.word) {
+    font-size: var(--t-word);
+    line-height: 0.78;
+    letter-spacing: -0.02em;
+    margin-left: -0.04em;
+  }
+
+  .work__head {
+    padding-top: clamp(5rem, 14vh, 10rem);
+  }
+
+  .work__intro {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(1.5rem, 4vh, 3rem);
+    max-width: 44rem;
+    color: var(--fg-2);
+  }
+
+  .work__toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  /* lab and index share the sticky-object layout */
+  .lab,
+  .more {
+    padding-top: clamp(5rem, 14vh, 10rem);
+  }
+
+  .lab__in,
+  .more__in {
+    margin-top: clamp(2rem, 5vh, 4rem);
+    row-gap: 2rem;
+    align-items: start;
+  }
+
+  .lab__stage,
+  .more__stage {
+    grid-column: 1 / -1;
+  }
+
+  .lab__slot,
+  .more__slot {
+    width: min(100%, 30rem);
+    margin-inline: auto;
+  }
+
+  .lab__text,
+  .more__text {
+    grid-column: 1 / -1;
+    max-width: 36rem;
+  }
+
+  .lab__intro,
+  .more__intro {
+    color: var(--fg-2);
+  }
+
+  .exp {
+    margin-top: 3rem;
+  }
+
+  .exp h3 {
+    font-size: clamp(1.8rem, 1.2rem + 1.8vw, 2.8rem);
+    font-weight: 600;
+    font-stretch: 78%;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .exp p {
+    margin-top: 1rem;
+    color: var(--fg-2);
+    text-wrap: pretty;
+  }
+
+  .exp__count {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .exp__k {
+    font-size: var(--t-small);
+    color: var(--fg-3);
+  }
+
+  .exp__v {
+    color: var(--fg);
+    font-size: clamp(2rem, 1.4rem + 2vw, 3rem);
+    font-weight: 500;
+    font-stretch: 80%;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .idx {
+    margin-top: 2rem;
+  }
+
+  .idx__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .idx__name {
+    font-size: clamp(1.3rem, 1rem + 1vw, 1.8rem);
+    font-weight: 600;
+    font-stretch: 80%;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+    transition: transform 0.25s var(--ease-out);
+  }
+
+  .idx__name::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .idx__stack {
+    color: var(--fg-3);
+    font-size: var(--t-small);
+    align-self: baseline;
+  }
+
+  .idx__what {
+    grid-column: 1 / -1;
+    color: var(--fg-2);
+    font-size: var(--t-small);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .idx__row:hover .idx__name {
+      transform: translateX(6px);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .lab__stage,
+    .more__stage {
+      grid-column: 7 / -1;
+      grid-row: 1;
+      position: sticky;
+      top: calc(50vh - min(17vw, 36vh));
+    }
+
+    .lab__slot,
+    .more__slot {
+      width: min(34vw, 72vh);
+      margin-right: 0;
+    }
+
+    .lab__text,
+    .more__text {
+      grid-column: 1 / span 5;
+      grid-row: 1;
+      padding-bottom: 12vh;
+    }
+  }
+
+  /* contact */
+  .contact {
+    padding-top: clamp(6rem, 18vh, 12rem);
+  }
+
+  .contact__in {
+    row-gap: 2rem;
+  }
+
+  :global(.contact__title) {
+    grid-column: 1 / -1;
+    font-size: clamp(2.8rem, 0.8rem + 7.4vw, 9rem);
+    line-height: 0.88;
+    max-width: 14ch;
+  }
+
+  .contact__text {
+    grid-column: 1 / -1;
+    max-width: 40rem;
+    color: var(--fg-2);
+  }
+
+  .mail {
+    display: inline-block;
+    margin-top: 2rem;
+    color: var(--fg);
+    font-size: clamp(1.6rem, 0.8rem + 3.2vw, 3.6rem);
+    font-weight: 600;
+    font-stretch: 78%;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.3s var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .mail:hover {
+      background-size: 100% 2px;
+    }
+
+    .btn:hover {
+      background: #fff;
+      color: #000;
+    }
+  }
+
+  .contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1.15rem;
+    border: 1px solid #fff;
+    border-radius: 999px;
+    color: #fff;
+    font-weight: 500;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.12s var(--ease-out);
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .contact__time {
+    margin-top: 2rem;
+    font-size: var(--t-small);
+    color: var(--fg-3);
+  }
+
+  .contact__time span {
+    color: var(--fg-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .contact__stage {
+    grid-column: 1 / -1;
+  }
+
+  .contact__slot {
+    width: min(70%, 22rem);
+    margin-inline: auto;
+  }
+
+  @media (min-width: 1024px) {
+    .contact__text {
+      grid-column: 1 / span 6;
+    }
+
+    .contact__stage {
+      grid-column: 8 / -1;
+      align-self: end;
+    }
+
+    .contact__slot {
+      width: min(28vw, 60vh);
+      margin-right: 0;
+    }
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: clamp(5rem, 12vh, 9rem);
+    padding-block: 2rem;
+    color: var(--fg-3);
+    font-size: var(--t-small);
+  }
+</style>

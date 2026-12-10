@@ -1,0 +1,36 @@
+---
+// A heading the renderer redraws out of source-code characters, word by word, at its real CSS position.
+interface Props {
+  as?: 'h1' | 'h2' | 'p';
+  text: string;
+  band: number;
+  id?: string;
+  class?: string;
+  lines?: string[];
+}
+
+const { as: Tag = 'h2', text, band, id, class: cls, lines } = Astro.props;
+const rows = lines ?? [text];
+---
+
+<Tag class:list={['gtype', cls]} id={id} data-gtype data-band={band}>
+  {
+    rows.map((row, i) => (
+      <span class="gline">
+        {row.split(' ').map((w, j, arr) => (
+          <>
+            <span class="gw">{w}</span>
+            {j < arr.length - 1 ? ' ' : ''}
+          </>
+        ))}
+        {i < rows.length - 1 ? ' ' : ''}
+      </span>
+    ))
+  }
+</Tag>
+
+<style>
+  .gline {
+    display: block;
+  }
+</style>

@@ -1,0 +1,124 @@
+---
+const nav = [
+  { href: '#work', label: 'Work' },
+  { href: '#lab', label: 'Lab' },
+  { href: '#more', label: 'Index' },
+  { href: '#contact', label: 'Contact' },
+];
+---
+
+<header class="bar" data-bar>
+  <div class="bar__in wrap">
+    <a class="bar__name" href="#top">Thomas Maynard</a>
+    <nav class="bar__nav" aria-label="Sections">
+      <ul>
+        {
+          nav.map((n) => (
+            <li>
+              <a href={n.href} data-nav={n.href.slice(1)}>
+                {n.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <button type="button" class="bar__jump" data-open-palette aria-label="Search the site (press slash)">
+      <kbd aria-hidden="true">/</kbd>
+    </button>
+  </div>
+</header>
+
+<style>
+  .bar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--bar-h);
+    background: linear-gradient(#000 0%, rgb(0 0 0 / 0.82) 55%, transparent);
+  }
+
+  .bar__in {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.75rem, 2vw, 2rem);
+    height: 100%;
+  }
+
+  .bar__name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    font-stretch: 85%;
+    letter-spacing: -0.005em;
+  }
+
+  .bar__nav {
+    margin-left: auto;
+  }
+
+  .bar__nav ul {
+    display: flex;
+    gap: clamp(0.25rem, 1.6vw, 1.75rem);
+  }
+
+  .bar__nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.35rem;
+    color: var(--fg-2);
+    transition: color 0.2s ease;
+  }
+
+  .bar__nav a.is-active {
+    color: var(--fg);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bar__nav a:hover {
+      color: var(--fg);
+    }
+
+    .bar__jump:hover kbd {
+      border-color: var(--fg);
+      color: var(--fg);
+    }
+  }
+
+  .bar__jump {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -0.6rem;
+  }
+
+  .bar__jump:active kbd {
+    transform: scale(0.94);
+  }
+
+  .bar__jump kbd {
+    display: inline-grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    border: 1px solid var(--line-2);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--fg-2);
+    transition:
+      border-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.12s var(--ease-out);
+  }
+
+  @media (max-width: 520px) {
+    .bar__nav li:nth-child(2),
+    .bar__nav li:nth-child(3) {
+      display: none;
+    }
+  }
+</style>
