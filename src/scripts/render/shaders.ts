@@ -7,6 +7,7 @@ void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
 `;
 
 export const SCENE = /* glsl */ `#version 300 es
+//DEFINES
 precision highp float;
 uniform vec2 uCell;
 uniform vec4 uSlot;      // centre x, centre y (device px, bottom-left), radius px, alpha
@@ -15,6 +16,7 @@ uniform int uB;
 uniform float uMix;
 uniform float uTime;
 uniform mat3 uRot;
+uniform int uZero;    // always 0; keeps loop bounds dynamic so D3D compilers do not unroll them
 out vec4 outColor;
 
 float smin(float a, float b, float k) {
@@ -43,7 +45,7 @@ float noise2(vec2 x) {
 // 0: agents orbiting one centre
 float objSwarm(vec3 q) {
   float d = length(q) - 0.5;
-  for (int i = 0; i < 7; i++) {
+  for (int i = 0; i < 7 + uZero; i++) {
     float fi = float(i);
     float a = uTime * (0.35 + 0.06 * fi) + fi * 0.9;
     float r = 0.92 + 0.14 * sin(fi * 1.7);
@@ -106,13 +108,13 @@ float objLock(vec3 q) {
 float objKeys(vec3 q) {
   q.yz *= rot(0.55);
   float d = 1e5;
-  for (int i = 0; i < 10; i++) {
+  for (int i = 0; i < 10 + uZero; i++) {
     float fi = float(i);
     float x = (fi - 4.5) * 0.23;
     float press = smoothstep(0.75, 1.0, sin(uTime * 3.0 - fi * 0.9)) * 0.045;
     d = min(d, sdRBox(q - vec3(x, -press, 0.0), vec3(0.105, 0.06, 0.55), 0.015));
   }
-  for (int i = 0; i < 9; i++) {
+  for (int i = 0; i < 9 + uZero; i++) {
     float fi = float(i);
     if (i == 2 || i == 6) continue;
     float x = (fi - 4.0) * 0.23;
@@ -133,7 +135,7 @@ float objCity(vec3 q) {
   float top = (q.y - terrainH(q.xz)) * 0.55;
   float sides = sdRBox(q - vec3(0.0, -0.1, 0.0), vec3(1.1, 0.3, 1.1), 0.04);
   float d = max(top, sides);
-  for (int i = 0; i < 7; i++) {
+  for (int i = 0; i < 7 + uZero; i++) {
     float fi = float(i);
     vec2 c = vec2(-0.05 + 0.13 * sin(fi * 2.4), 0.12 + 0.12 * cos(fi * 1.7));
     float hgt = 0.12 + 0.2 * hash1(fi * 3.1);
@@ -159,7 +161,7 @@ float objLid(vec3 q) {
 // 7: smaller things
 float objSmall(vec3 q) {
   float d = 1e5;
-  for (int i = 0; i < 5; i++) {
+  for (int i = 0; i < 5 + uZero; i++) {
     float fi = float(i);
     vec3 p = q - vec3((fi - 2.0) * 0.52, 0.12 * sin(uTime + fi), 0.0);
     p.xz *= rot(uTime * (0.5 + 0.2 * fi));
@@ -176,6 +178,9 @@ float objSmall(vec3 q) {
 }
 
 float obj(int k, vec3 q) {
+#ifndef FULL
+  return objSwarm(q);
+#endif
   if (k == 0) return objSwarm(q);
   if (k == 1) return objCouncil(q);
   if (k == 2) return objRam(q);
@@ -186,18 +191,24 @@ float obj(int k, vec3 q) {
   return objSmall(q);
 }
 
+// Each object body is inlined once per call site by some compilers (D3D through ANGLE), so the
+// object switch and map() are only ever called from inside loops: one site each.
 float map(vec3 p) {
   vec3 q = uRot * p;
-  float a = obj(uA, q);
-  if (uMix <= 0.001) return a;
-  float b = obj(uB, q);
-  return mix(a, b, uMix);
+  int n = uMix <= 0.001 ? 1 : 2;
+  float d[2];
+  d[1] = 0.0;
+  for (int k = uZero; k < n; k++) d[k] = obj(k == 0 ? uA : uB, q);
+  return n == 1 ? d[0] : mix(d[0], d[1], uMix);
 }
 
 vec3 normalAt(vec3 p) {
-  const vec2 k = vec2(1.0, -1.0);
-  const float e = 0.0015;
-  return normalize(k.xyy * map(p + k.xyy * e) + k.yyx * map(p + k.yyx * e) + k.yxy * map(p + k.yxy * e) + k.xxx * map(p + k.xxx * e));
+  vec3 n = vec3(0.0);
+  for (int i = uZero; i < 4; i++) {
+    vec3 e = 0.5773 * (2.0 * vec3(float(((i + 3) >> 1) & 1), float((i >> 1) & 1), float(i & 1)) - 1.0);
+    n += e * map(p + 0.0015 * e);
+  }
+  return normalize(n);
 }
 
 void main() {
@@ -208,7 +219,7 @@ void main() {
   vec3 rd = normalize(vec3(uv * 0.34, -1.0));
   float t = 2.2;
   float hit = -1.0;
-  for (int i = 0; i < 80; i++) {
+  for (int i = 0; i < 80 + uZero; i++) {
     float d = map(ro + rd * t);
     if (d < 0.0015) { hit = t; break; }
     t += d;
@@ -222,7 +233,7 @@ void main() {
   float facing = max(dot(n, -rd), 0.0);
   float rim = pow(1.0 - facing, 2.2);
   float spec = pow(max(dot(reflect(-l, n), -rd), 0.0), 28.0);
-  float ao = clamp(map(p + n * 0.06) / 0.06, 0.25, 1.0);
+  float ao = 1.0;
   float I = clamp(0.06 + 0.78 * diff * ao + 0.38 * rim + 0.55 * spec, 0.0, 1.0);
   float depth = clamp((hit - 2.2) / 3.8, 0.02, 1.0);
   outColor = vec4(max(I * uSlot.w, 0.004), depth, 0.0, 1.0);

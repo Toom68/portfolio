@@ -15,13 +15,15 @@ interface TypeEl {
   words: HTMLElement[];
   band: number;
   font: string;
-  stretch: string;
+  stretch: CanvasFontStretch;
   spacing: string;
   asc: number;
   t0: number;
 }
 
-function compile(gl: WebGL2RenderingContext, vs: string, fs: string) {
+// Starts compiling and linking; with KHR_parallel_shader_compile the wait happens off the main thread.
+async function compile(gl: WebGL2RenderingContext, vs: string, fs: string) {
+  const ext = gl.getExtension('KHR_parallel_shader_compile');
   const p = gl.createProgram()!;
   for (const [type, src] of [
     [gl.VERTEX_SHADER, vs],
@@ -30,12 +32,19 @@ function compile(gl: WebGL2RenderingContext, vs: string, fs: string) {
     const s = gl.createShader(type)!;
     gl.shaderSource(s, src);
     gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader');
     gl.attachShader(p, s);
   }
   gl.bindAttribLocation(p, 0, 'aPos');
   gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'link');
+  if (ext) {
+    while (!gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR)) {
+      await new Promise((r) => setTimeout(r, 32));
+    }
+  }
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    const logs = gl.getAttachedShaders(p)!.map((sh) => gl.getShaderInfoLog(sh)).join(' ');
+    throw new Error(`${gl.getProgramInfoLog(p)} ${logs}`);
+  }
   const u: Record<string, WebGLUniformLocation | null> = {};
   const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
   for (let i = 0; i < n; i++) {
@@ -65,6 +74,11 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
   const root = document.documentElement;
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
   if (!gl) throw new Error('webgl2 unavailable');
+  // a CPU rasteriser cannot ray-march this at interactive rates; show the still instead
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+  const force = new URLSearchParams(location.search).has('forcegl');
+  if (!force && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu)) throw new Error(`software renderer: ${gpu}`);
 
   const [code] = await Promise.all([
     fetch('/glyphs/code.txt').then((r) => r.text()),
@@ -72,8 +86,16 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
     document.fonts.load('600 100px "Instrument Sans"'),
   ]);
 
-  const scene = compile(gl, VERT, SCENE);
-  const glyph = compile(gl, VERT, GLYPH);
+  // The hero only needs the first object, so a one-object program starts drawing quickly while
+  // the full program (every object, so morphs work) finishes compiling in parallel.
+  const t0 = performance.now();
+  const fullP = compile(gl, VERT, SCENE.replace('//DEFINES', '#define FULL 1'));
+  let [scene, glyph] = await Promise.all([compile(gl, VERT, SCENE), compile(gl, VERT, GLYPH)]);
+  fullP.then((p) => {
+    scene = p;
+    if (location.search.includes('perf')) console.log('full compile', Math.round(performance.now() - t0));
+  });
+  if (location.search.includes('perf')) console.log('compile', Math.round(performance.now() - t0));
 
   const vbo = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
@@ -136,7 +158,7 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
       t.stretch = Number.parseFloat(cs.fontStretch) <= 80 ? 'condensed' : 'normal';
       t.spacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
       mctx.font = t.font;
-      (mctx as CanvasRenderingContext2D & { fontStretch: string }).fontStretch = t.stretch;
+      mctx.fontStretch = t.stretch;
       t.asc = mctx.measureText('Hg').fontBoundingBoxAscent;
     }
   }
@@ -170,6 +192,7 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
     let animating = false;
     mctx.setTransform(1, 0, 0, 1, 0, 0);
     mctx.clearRect(0, 0, cols, rows);
+    if (noType) types.length = 0;
     mctx.setTransform(dpr / cw, 0, 0, dpr / ch, 0, 0);
     mctx.textBaseline = 'alphabetic';
     for (const t of types) {
@@ -180,8 +203,8 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
       if (t.t0 !== 0 && reveal < 1) animating = true;
       if (reveal <= 0) continue;
       mctx.font = t.font;
-      (mctx as CanvasRenderingContext2D & { fontStretch: string }).fontStretch = t.stretch;
-      (mctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = t.spacing;
+      mctx.fontStretch = t.stretch;
+      mctx.letterSpacing = t.spacing;
       mctx.fillStyle = `rgb(${Math.round(255 * reveal)}, ${t.band * 32}, 0)`;
       for (const w of t.words) {
         const wr = w.getBoundingClientRect();
@@ -219,6 +242,8 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
     };
   }
 
+  const noType = import.meta.env.DEV && new URLSearchParams(location.search).has('notype');
+
   // input
   const mouse = { x: -1e4, y: -1e4, s: 0, last: 0, tx: 0, ty: 0 };
   window.addEventListener(
@@ -239,6 +264,7 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
   let yaw = 0.6, pitch = 0, fade = opts.reduced ? 1 : 0, start = performance.now(), lastT = start;
   let raf = 0;
   let typeAnimating = true;
+  let frameCount = 0;
 
   function frame(now: number) {
     raf = 0;
@@ -270,6 +296,7 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
     gl!.uniform1i(scene.u.uB, s.B);
     gl!.uniform1f(scene.u.uMix, s.mix);
     gl!.uniform1f(scene.u.uTime, time);
+    gl!.uniform1i(scene.u.uZero, 0);
     // round objects spin; flat ones (RAM, lock, keys, city, lid) sway so they never turn edge-on
     const spinA = SPIN[s.A] ? yaw : SWAY_BASE[s.A] + 0.55 * Math.sin(yaw * 1.3);
     const spinB = SPIN[s.B] ? yaw : SWAY_BASE[s.B] + 0.55 * Math.sin(yaw * 1.3);
@@ -298,6 +325,7 @@ export async function startRenderer(canvas: HTMLCanvasElement, opts: { reduced: 
     gl!.uniform1f(glyph.u.uFade, fade);
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
 
+    if (location.search.includes('perf') && frameCount++ < 5) console.log('frame', Math.round(performance.now() - now));
     if (!opts.reduced && running) raf = requestAnimationFrame(frame);
     else if (typeAnimating) raf = requestAnimationFrame(frame);
   }

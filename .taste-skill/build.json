@@ -1,0 +1,11 @@
+{
+ "page": "dist/index.html",
+ "url": null,
+ "root": "dist",
+ "kind": "software",
+ "category": "Portfolio of a 15-year-old developer who builds tools for AI coding agents",
+ "primary": "Email Thomas",
+ "rounds": 3,
+ "start": "2026-12-10T14:48:02.149Z",
+ "by": "gate.mjs --start"
+}

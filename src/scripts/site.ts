@@ -12,8 +12,11 @@ if (canvas) {
         console.warn('glyph field off:', err);
         root.classList.add('no-gl');
       });
+  const idle = (fn: () => void) =>
+    'requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 200);
   if (!('WebGL2RenderingContext' in window)) root.classList.add('no-gl');
-  else boot();
+  else if (document.readyState === 'complete') idle(boot);
+  else window.addEventListener('load', () => idle(boot), { once: true });
 }
 
 // Brisbane clock

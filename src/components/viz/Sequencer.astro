@@ -190,6 +190,14 @@ const rows = [
     outline-offset: 1px;
   }
 
+  /* on a phone the steps are too small to tap reliably; the play button still plays the beat */
+  @media (max-width: 639px) {
+    .seq__grid,
+    .seq__pos {
+      display: none;
+    }
+  }
+
   @media (max-width: 479px) {
     .seq__row {
       grid-template-columns: 3.6rem repeat(16, minmax(0, 1fr));
@@ -203,7 +211,7 @@ const rows = [
 </style>
 
 <script>
-  import { reducedMotion, whileVisible, pad } from '../../scripts/util';
+  import { whileVisible, pad } from '../../scripts/util';
 
   const BPM = 104;
   const STEP = 60 / BPM / 4;
@@ -299,6 +307,12 @@ const rows = [
       lastCol = col;
     }
 
+    function clearCol() {
+      if (lastCol >= 0) for (let r = 0; r < ROWS; r++) grid(r, lastCol).classList.remove('is-col', 'is-hit');
+      lastCol = -1;
+      posEl.textContent = '01';
+    }
+
     function frame() {
       const step = Math.floor((clock() - t0) / STEP);
       showCol(((step % 16) + 16) % 16);
@@ -318,8 +332,9 @@ const rows = [
       }
     }
 
+    // the playhead only moves while the beat is playing
     function startVisual() {
-      if (reducedMotion.matches && !sound) return;
+      if (!sound) return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(frame);
     }
@@ -350,6 +365,8 @@ const rows = [
         scheduler();
       } else {
         t0 = performance.now() / 1000;
+        cancelAnimationFrame(raf);
+        clearCol();
       }
       if (visible) startVisual();
       else cancelAnimationFrame(raf);
