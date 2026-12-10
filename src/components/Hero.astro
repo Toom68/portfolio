@@ -1,185 +1,89 @@
 ---
-const contents = [
-  { n: '01', href: '#council', title: 'Multiagent Council', kind: 'Agent review' },
-  { n: '02', href: '#skills', title: 'Orca skills', kind: 'Agent tooling' },
-  { n: '03', href: '#jobhire', title: 'Auto Job Hire', kind: 'MCP server' },
-  { n: '04', href: '#cadence', title: 'Cadence', kind: 'Rust desktop app' },
-  { n: '05', href: '#sentinel', title: 'Brisbane Sentinel', kind: 'Open data' },
-  { n: '06', href: '#lab', title: 'In progress', kind: 'Experiments' },
-];
-
-const proof = [
-  { n: '725', label: 'tests passing in the council’s suite', href: '#council' },
-  { n: '15', label: 'AI reviewers in one full live council run', href: '#council' },
-  { n: '203', label: 'built-in instruments in Cadence', href: '#cadence' },
-  { n: '~8,000', label: 'public data layers in Sentinel', href: '#sentinel' },
-];
 ---
 
-<section class="hero" id="top" aria-labelledby="hero-title" data-section data-rh="Index" data-rh-n="00">
-  <div class="wrap">
-    <div class="grid meta label">
-      <p class="m1" data-reveal>Portfolio <span class="muted">/ Dec 2026</span></p>
-      <p class="m2" data-reveal>Brisbane, Australia</p>
-      <p class="m3" data-reveal>15 years old</p>
-      <p class="m4" data-reveal>Looking for an AI internship</p>
-    </div>
-    <hr class="rule" data-reveal-rule />
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div
+    class="orca"
+    data-art="orca"
+    data-src="hero"
+    style="--fallback: url(/art/orca.webp)"
+    role="img"
+    aria-label="An orca made of glowing characters. The characters are the source code of my Orca skills."
+  ></div>
 
-    <h1 class="masthead display" id="hero-title" data-masthead>
-      <span class="line-mask"><span class="line" data-mast-line>Thomas</span></span>
-      <span class="line-mask"><span class="line" data-mast-line>Maynard</span></span>
-    </h1>
-
-    <hr class="rule" data-reveal-rule />
-
-    <ul class="grid proof" aria-label="A few numbers from the work below">
-      {proof.map((p) => (
-        <li data-reveal>
-          <a href={p.href}>
-            <span class="p-n">{p.n}</span>
-            <span class="p-l">{p.label}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-
-    <div class="grid foot">
-      <p class="dek lede" data-split>
+  <div class="wrap inner">
+    <p class="meta">15, Brisbane. Looking for an internship at an AI company.</p>
+    <h1 class="name display" id="hero-title" data-art="type" data-src="hero">Thomas <span class="br"></span>Maynard</h1>
+    <div class="foot">
+      <p class="dek">
         I build software with AI coding agents. Devin, Claude Code and Codex write most of the code. I decide what to build, run them in parallel in Orca, and check what they hand back before it ships.
       </p>
-
-      <div class="cta" data-reveal>
-        <a class="ulink" href="mailto:bananasmoothieguy@gmail.com">bananasmoothieguy@gmail.com</a>
-        <a class="ulink" href="https://github.com/Toom68">github.com/Toom68</a>
-      </div>
-
-      <nav class="contents" aria-label="Contents">
-        <p class="label muted contents-h" data-reveal>Contents</p>
-        <ol>
-          {contents.map((c) => (
-            <li data-reveal>
-              <a href={c.href}>
-                <span class="c-n label tnum">{c.n}</span>
-                <span class="c-t">{c.title}</span>
-                <span class="c-k label muted">{c.kind}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      <p class="links">
+        <a class="link" href="mailto:bananasmoothieguy@gmail.com">bananasmoothieguy@gmail.com</a>
+        <a class="link" href="https://github.com/Toom68">github.com/Toom68</a>
+      </p>
     </div>
   </div>
-
-  <span class="crop tl" aria-hidden="true"></span>
-  <span class="crop tr" aria-hidden="true"></span>
 </section>
 
 <style>
   .hero {
     position: relative;
     min-height: 100svh;
-    padding-top: calc(var(--header-h) + clamp(16px, 2.4vw, 28px));
-    padding-bottom: clamp(28px, 4vw, 48px);
     display: flex;
     flex-direction: column;
+    overflow: clip;
   }
-  .hero > .wrap { flex: 1; display: flex; flex-direction: column; container-type: inline-size; }
-
-  .meta { row-gap: 6px; padding-bottom: 12px; }
-  .meta p { grid-column: span 2; }
-  @media (min-width: 720px) { .meta p { grid-column: span 3; } }
-
-  .masthead {
-    font-size: min(calc(100cqi / 4.3), 40svh);
-    font-weight: 780;
-    letter-spacing: -0.055em;
-    line-height: 0.8;
-    margin: clamp(18px, 2.6vw, 40px) 0 clamp(16px, 2vw, 30px);
-    margin-left: -0.04em;
+  .orca {
+    position: absolute;
+    width: 112vw;
+    left: -4vw;
+    top: calc(var(--header-h) + 9svh);
+    aspect-ratio: 2.5;
+  }
+  .inner {
+    flex: 1;
     display: flex;
-    flex-wrap: wrap;
-    column-gap: 0.2em;
+    flex-direction: column;
+    padding-top: calc(var(--header-h) + 8px);
+    padding-bottom: clamp(28px, 5svh, 56px);
   }
-  .masthead .line-mask { display: block; padding-bottom: 0.06em; margin-bottom: -0.06em; }
-  .masthead .line { display: block; will-change: transform; }
-
-  .proof { row-gap: 18px; padding-top: 14px; }
-  .proof li { grid-column: span 2; }
-  .proof a { display: flex; flex-direction: column; gap: 6px; }
-  .p-n {
-    font-size: clamp(2rem, 3.6vw, 3.6rem);
-    font-weight: 700;
-    letter-spacing: -0.05em;
-    line-height: 0.9;
-    transition: color 0.25s;
-  }
-  .p-l { font-size: var(--fs-sm); line-height: 1.3; max-width: 22ch; color: var(--ink-2); }
-  .proof a:hover .p-n { color: var(--accent); }
-  @media (min-width: 720px) { .proof li { grid-column: span 3; } }
-
-  .foot {
-    margin-top: auto;
-    padding-top: clamp(20px, 2.4vw, 32px);
-    row-gap: 32px;
-    align-items: end;
-  }
-  .dek {
-    grid-column: 1 / -1;
-    font-size: clamp(1.45rem, 2.35vw, 2.4rem);
+  .meta {
+    font-size: var(--fs-sm);
+    color: var(--text-2);
     max-width: 30ch;
   }
-  .cta {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: var(--fs-sm);
-    align-self: end;
+  .name {
+    margin-top: auto;
+    font-size: var(--fs-hero);
+    line-height: 0.86;
+    letter-spacing: -0.025em;
+    margin-left: -0.04em;
+    padding-top: 52vw;
   }
-  .contents { grid-column: 1 / -1; }
-  .contents-h { padding-bottom: 8px; border-bottom: 1px solid var(--ink); }
-  .contents a {
-    display: grid;
-    grid-template-columns: 3ch 1fr auto;
-    align-items: baseline;
-    gap: 12px;
-    padding: 9px 0 8px;
-    border-bottom: 1px solid var(--rule);
-    transition: color 0.25s;
+  .br { display: block; }
+  .foot { margin-top: clamp(20px, 3svh, 36px); display: grid; gap: 18px; }
+  .dek {
+    font-size: clamp(1.15rem, 1.5vw, 1.45rem);
+    line-height: 1.45;
+    max-width: 38ch;
+    text-wrap: pretty;
   }
-  .c-t {
-    font-size: 1.0625rem;
-    font-weight: 560;
-    letter-spacing: -0.015em;
-    transition: transform 0.45s var(--ease);
-  }
-  .c-n { transition: color 0.25s; }
-  .contents a:hover .c-t, .contents a:focus-visible .c-t { transform: translateX(10px); }
-  .contents a:hover .c-n { color: var(--accent); }
+  .links { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: var(--fs-sm); color: var(--text-2); }
+  .links a { padding-block: 10px; }
 
   @media (min-width: 720px) {
-    .dek { grid-column: 1 / span 4; }
-    .cta { grid-column: 5 / span 2; }
-    .contents { grid-column: 1 / -1; }
+    .orca { width: 92vw; left: auto; right: -2vw; top: calc(var(--header-h) + 6svh); }
+    .name { padding-top: 0; }
   }
   @media (min-width: 1080px) {
-    .dek { grid-column: 1 / span 7; font-size: clamp(1.9rem, 2.85vw, 3.1rem); max-width: 25ch; line-height: 1.1; letter-spacing: -0.018em; }
-    .cta { grid-column: 1 / span 6; grid-row: 2; flex-direction: row; gap: 28px; }
-    .contents { grid-column: 9 / span 4; grid-row: 1 / span 2; }
-    .masthead { flex-wrap: nowrap; font-size: calc(100cqi / 7.98); }
+    .orca { width: min(64vw, 1150px); right: 1vw; top: calc(var(--header-h) + 4svh); }
+    .foot {
+      position: absolute;
+      right: var(--margin);
+      bottom: clamp(28px, 5svh, 56px);
+      width: min(34vw, 520px);
+    }
+    .inner { position: relative; }
   }
-
-  .crop {
-    position: absolute;
-    width: 14px; height: 14px;
-    top: calc(var(--header-h) + 6px);
-    pointer-events: none;
-  }
-  .crop::before, .crop::after { content: ''; position: absolute; background: var(--ink); }
-  .crop::before { width: 14px; height: 1px; top: 0; }
-  .crop::after { width: 1px; height: 14px; left: 0; }
-  .crop.tl { left: calc(var(--margin) / 2 - 7px); }
-  .crop.tr { right: calc(var(--margin) / 2 - 7px); transform: scaleX(-1); }
-  @media (max-width: 719px) { .crop { display: none; } }
 </style>

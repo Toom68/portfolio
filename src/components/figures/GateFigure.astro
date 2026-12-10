@@ -1,6 +1,5 @@
 ---
 const before = ['jobs_search', 'application_open ×3', 'application_fill', 'copy_check', 'application_review'];
-const after = ['application_submit'];
 
 const guards = [
   ['Out-of-band approval', 'The approval page opens in my browser. Its URL has a secret the AI never sees. Change a field after approving and the approval is cancelled.'],
@@ -10,83 +9,68 @@ const guards = [
 ];
 ---
 
-<figure class="gate" data-fig="gate">
-  <div class="track" data-gate-track>
-    <p class="lane label muted">AI</p>
+<div class="gate">
+  <div class="flow" role="img" aria-label="The tool calls for one batch of applications. Five calls run on their own, then I approve on a page the AI can't open, and only then application_submit runs.">
     <ol class="calls">
-      {before.map((c) => <li class="call code" data-call>{c}</li>)}
+      {before.map((c) => <li class="call">{c}</li>)}
     </ol>
-    <div class="wall" data-wall>
-      <span class="wall-bar" aria-hidden="true"></span>
-      <p class="wall-label"><strong>I approve</strong> on a page the AI can’t open</p>
-    </div>
-    <ol class="calls after">
-      {after.map((c) => <li class="call code" data-call>{c}</li>)}
-    </ol>
+    <div class="wall"><span class="bar"></span><p><strong>I approve</strong> on a page the AI can’t open</p></div>
+    <p class="call submit">application_submit</p>
   </div>
-  <figcaption class="figcap label">
-    <span class="muted">Fig. 4</span> The tool calls for one batch of applications. Everything before the line runs on its own. Nothing after it happens without me.
-  </figcaption>
 
   <dl class="guards">
     {guards.map(([k, v]) => (
-      <div class="g" data-reveal>
+      <div class="g">
         <dt>{k}</dt>
-        <dd class="serif">{v}</dd>
+        <dd>{v}</dd>
       </div>
     ))}
   </dl>
-</figure>
+</div>
 
 <style>
-  .track {
-    border-top: 1px solid var(--ink);
-    padding-top: 16px;
+  .gate { display: grid; gap: 28px; }
+  .flow {
+    padding: clamp(18px, 2.4vw, 32px);
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgb(14 21 50 / 0.6);
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 14px;
+    justify-items: start;
   }
-  .calls { display: flex; flex-direction: column; gap: 6px; counter-reset: c; }
+  .calls { display: grid; gap: 8px; justify-items: start; }
   .call {
-    position: relative;
-    display: inline-flex;
-    align-self: flex-start;
-    padding: 7px 10px 6px;
-    border: 1px solid var(--ink);
-    font-size: 0.8125rem;
-    background: var(--paper);
+    font-family: var(--code);
+    font-size: 0.875rem;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgb(236 238 248 / 0.22);
+    background: rgb(7 11 31 / 0.6);
     white-space: nowrap;
   }
-  .after .call { background: var(--ink); color: var(--paper); }
-  .wall { position: relative; padding: 18px 0; display: flex; align-items: center; gap: 14px; }
-  .wall-bar { display: block; height: 4px; width: 100%; max-width: 120px; background: var(--accent); transform-origin: 0 50%; }
-  .wall-label { font-size: var(--fs-sm); line-height: 1.3; max-width: 22ch; }
-  .wall-label strong { font-weight: 700; }
-  .lane { display: none; }
+  .submit { background: var(--text); color: var(--space); border-color: transparent; font-weight: 600; }
+  .wall { display: flex; align-items: center; gap: 14px; padding-block: 8px; }
+  .bar { width: 96px; height: 4px; border-radius: 4px; background: var(--amber); box-shadow: 0 0 18px rgb(255 179 92 / 0.8); }
+  .wall p { font-size: var(--fs-sm); max-width: 24ch; line-height: 1.35; }
+  .wall strong { font-weight: 650; color: var(--amber); }
+
+  .guards { display: grid; gap: 22px; }
+  .g dt { font-weight: 650; font-size: 1.0625rem; }
+  .g dd { margin-top: 4px; color: var(--text-2); font-size: var(--fs-sm); line-height: 1.5; max-width: 52ch; }
 
   @media (min-width: 720px) {
-    .track { grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 0; }
-    .calls { align-items: flex-end; }
-    .calls.after { align-items: flex-start; }
-    .call { align-self: auto; }
-    .wall { flex-direction: column; align-self: stretch; padding: 0 clamp(16px, 2vw, 28px); gap: 10px; justify-content: center; }
-    .wall-bar { width: 4px; height: 100%; min-height: 180px; max-width: none; transform-origin: 50% 0; }
-    .wall-label { position: absolute; bottom: -4px; left: 50%; transform: translate(-50%, 100%); text-align: center; width: 18ch; padding-top: 8px; }
-    .track { padding-bottom: 64px; }
+    .flow { grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: stretch; column-gap: 0; padding-block: 36px; }
+    .calls { justify-items: end; }
+    .wall { flex-direction: column; align-self: stretch; padding: 0 28px; position: relative; justify-content: center; }
+    .bar { width: 4px; height: 100%; min-height: 200px; }
+    .wall p { position: absolute; bottom: -30px; left: 50%; transform: translate(-50%, 100%); width: 20ch; text-align: center; }
+    .flow { padding-bottom: 88px; }
+    .submit { justify-self: start; }
+    .guards { grid-template-columns: 1fr 1fr; column-gap: 32px; }
   }
-
-  .figcap { margin-top: 14px; max-width: 60ch; text-transform: none; letter-spacing: 0; font-size: 0.8125rem; }
-
-  .guards {
-    margin-top: clamp(36px, 4vw, 56px);
-    display: grid;
-    grid-template-columns: 1fr;
-    border-top: 1px solid var(--ink);
-  }
-  .g { padding: 14px 0 18px; border-bottom: 1px solid var(--rule); }
-  .g dt { font-weight: 650; letter-spacing: -0.01em; font-size: 1.0625rem; }
-  .g dd { margin-top: 6px; font-size: var(--fs-body); line-height: 1.42; }
-  @media (min-width: 720px) {
-    .guards { grid-template-columns: 1fr 1fr; column-gap: calc(var(--gutter) * 2); }
+  @media (min-width: 1080px) {
+    .gate { grid-template-columns: 7fr 5fr; align-items: start; column-gap: var(--gutter); }
+    .guards { grid-template-columns: 1fr; }
   }
 </style>

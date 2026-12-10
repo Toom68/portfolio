@@ -4,143 +4,111 @@ interface Link { href: string; label: string; }
 
 interface Props {
   id: string;
-  n: string;
-  total?: string;
   title: string;
-  kicker: string;
   deck: string;
+  art: 'council' | 'pod' | 'gate' | 'wave' | 'river';
+  src: string;
+  artLabel: string;
   meta: Meta[];
   links: Link[];
 }
 
-const { id, n, total = '05', title, kicker, deck, meta, links } = Astro.props;
+const { id, title, deck, art, src, artLabel, meta, links } = Astro.props;
 ---
 
-<article class="case" id={id} aria-labelledby={`${id}-title`} data-section data-rh={title} data-rh-n={n}>
-  <div class="wrap">
-    <hr class="rule" data-reveal-rule />
-    <header class="grid case-head">
-      <p class="case-n label tnum" data-reveal><span class="accent-n">{n}</span> / {total}</p>
-      <p class="case-kicker label" data-reveal>{kicker}</p>
-      <h3 class="case-title display" id={`${id}-title`} data-split-title>{title}</h3>
-    </header>
-
-    <div class="grid case-body">
-      <aside class="case-aside" aria-label={`${title} details`}>
-        <div class="aside-inner">
-          <dl class="meta">
-            {meta.map((m) => (
-              <div class="meta-row" data-reveal>
-                <dt class="label muted">{m.k}</dt>
-                <dd set:html={m.v} />
-              </div>
-            ))}
-          </dl>
-          <ul class="links">
-            {links.map((l) => (
-              <li data-reveal>
-                <a href={l.href} class="case-link">
-                  <span class="ulink">{l.label}</span> <span class="arrow" aria-hidden="true">↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </aside>
-
-      <div class="case-main">
-        <p class="case-deck" data-split>{deck}</p>
-        <div class="body case-text">
-          <slot />
-        </div>
-        {Astro.slots.has('figure') && (
-          <div class="case-figure">
-            <slot name="figure" />
-          </div>
-        )}
-      </div>
+<article class="case" id={id} aria-labelledby={`${id}-title`}>
+  <header class="stage">
+    <div class="art" data-art={art} data-src={src} style={`--fallback: url(/art/${art}.webp)`} role="img" aria-label={artLabel}></div>
+    <div class="wrap heading">
+      <h3 class="title display" id={`${id}-title`}>{title}</h3>
+      <p class="deck">{deck}</p>
     </div>
+  </header>
 
-    {Astro.slots.has('wide') && (
-      <div class="case-wide">
-        <slot name="wide" />
+  <div class="wrap grid body-grid">
+    <div class="body text">
+      <slot />
+    </div>
+    <aside class="aside" aria-label={`${title}: details and links`}>
+      <dl class="meta">
+        {meta.map((m) => (
+          <div class="row">
+            <dt>{m.k}</dt>
+            <dd set:html={m.v} />
+          </div>
+        ))}
+      </dl>
+      <ul class="links">
+        {links.map((l) => (
+          <li><a class="link" href={l.href}>{l.label}</a></li>
+        ))}
+      </ul>
+    </aside>
+    {Astro.slots.has('figure') && (
+      <div class="figure">
+        <slot name="figure" />
       </div>
     )}
   </div>
+
+  {Astro.slots.has('wide') && (
+    <div class="wrap wide">
+      <slot name="wide" />
+    </div>
+  )}
 </article>
 
 <style>
-  .case {
-    padding-top: clamp(72px, 10vw, 160px);
+  .case { padding-bottom: clamp(56px, 8vw, 120px); }
+  .stage {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-top: var(--header-h);
   }
-  .case-head {
-    padding-top: 14px;
-    row-gap: 10px;
-    align-items: start;
+  .art {
+    flex: 1;
+    min-height: 46svh;
+    width: 100%;
   }
-  .case-n { grid-column: span 2; }
-  .accent-n { color: var(--accent); }
-  .case-kicker { grid-column: span 2; text-align: right; }
-  .case-title {
-    grid-column: 1 / -1;
-    font-size: var(--fs-1);
-    margin-top: clamp(20px, 3vw, 48px);
+  .heading {
+    display: grid;
+    gap: 18px;
+    padding-top: 12px;
+    padding-bottom: clamp(36px, 7svh, 72px);
+  }
+  .title {
+    font-size: var(--fs-title);
     margin-left: -0.04em;
     text-wrap: balance;
   }
-
-  .case-body {
-    margin-top: clamp(36px, 5vw, 80px);
-    row-gap: 32px;
-  }
-  .case-main { display: contents; }
-  .case-deck { grid-column: 1 / -1; order: 1; }
-  .case-text { grid-column: 1 / -1; order: 2; }
-  .case-aside { grid-column: 1 / -1; order: 3; }
-  .case-figure { grid-column: 1 / -1; order: 4; }
-
-  .case-deck {
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 380;
-    font-size: var(--fs-2);
-    font-variation-settings: 'opsz' 72;
-    line-height: 1.04;
-    letter-spacing: -0.022em;
+  .deck {
+    font-size: var(--fs-deck);
+    line-height: 1.22;
+    color: var(--text-2);
+    max-width: 24ch;
     text-wrap: balance;
-    max-width: 18ch;
   }
-  .case-text { max-width: 36em; }
 
-  .meta { border-top: 1px solid var(--ink); }
-  .meta-row {
-    display: grid;
-    grid-template-columns: 7.5em 1fr;
-    gap: 12px;
-    padding: 10px 0 11px;
-    border-bottom: 1px solid var(--rule);
-    font-size: var(--fs-sm);
-    line-height: 1.4;
-  }
-  .meta-row dt { padding-top: 2px; }
-  .links { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-sm); }
-  .case-link { display: inline-flex; gap: 6px; align-items: baseline; }
+  .body-grid { row-gap: 40px; }
+  .text, .aside, .figure { grid-column: 1 / -1; }
+  .meta { display: grid; gap: 14px; }
+  .row { display: grid; gap: 2px; }
+  .row dt { font-size: var(--fs-sm); color: var(--text-2); }
+  .row dd { font-size: var(--fs-sm); line-height: 1.45; }
+  .links { margin-top: 22px; display: grid; gap: 4px; font-size: var(--fs-sm); }
+  .links a { display: inline-block; padding-block: 10px; }
+  .figure { margin-top: clamp(16px, 3vw, 40px); }
+  .wide { margin-top: clamp(40px, 6vw, 88px); }
 
-  .case-figure { margin-top: 16px; }
-  .case-wide { margin-top: clamp(48px, 6vw, 88px); }
-
-  @media (min-width: 720px) {
-    .case-n { grid-column: span 3; }
-    .case-kicker { grid-column: span 3; }
-  }
   @media (min-width: 1080px) {
-    .case-n { grid-column: 1 / span 3; }
-    .case-kicker { grid-column: 4 / span 3; text-align: left; }
-    .case-title { grid-column: 1 / -1; }
-    .case-aside { grid-column: 1 / span 3; order: 0; }
-    .aside-inner { position: sticky; top: calc(var(--header-h) + 28px); }
-    .case-main { display: block; grid-column: 5 / span 8; order: 0; }
-    .case-text { margin-top: clamp(24px, 3vw, 44px); max-width: none; columns: 2; column-gap: calc(var(--gutter) * 2); }
-    .case-figure { margin-top: clamp(48px, 6vw, 88px); }
+    .heading { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; }
+    .title { grid-column: 1 / span 8; }
+    .deck { grid-column: 9 / span 4; padding-bottom: 0.6em; }
+    .text { grid-column: 1 / span 7; }
+    .aside { grid-column: 9 / span 4; }
+    .figure { grid-column: 1 / -1; }
   }
 </style>

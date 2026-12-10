@@ -8,21 +8,16 @@ const rows = [
 ];
 ---
 
-<section class="other" id="other" aria-labelledby="other-title" data-section data-rh="Other work" data-rh-n="08">
+<section class="other" id="other" aria-labelledby="other-title">
   <div class="wrap">
-    <hr class="rule" data-reveal-rule />
-    <div class="grid head">
-      <p class="label n tnum" data-reveal><span class="accent-n">08</span> / Archive</p>
-      <h2 class="title" id="other-title" data-reveal>Smaller things</h2>
-    </div>
+    <h2 class="title display" id="other-title">Smaller things</h2>
     <ul class="rows">
       {rows.map((r) => (
-        <li data-reveal>
-          <a class="row grid" href={r.href}>
+        <li>
+          <a class="row" href={r.href}>
             <span class="r-name">{r.name}</span>
-            <span class="r-what serif">{r.what}</span>
-            <span class="r-stack label muted">{r.stack}</span>
-            <span class="r-go" aria-hidden="true">↗</span>
+            <span class="r-what">{r.what}</span>
+            <span class="r-stack">{r.stack}</span>
           </a>
         </li>
       ))}
@@ -31,45 +26,27 @@ const rows = [
 </section>
 
 <style>
-  .other { padding-top: clamp(96px, 12vw, 180px); }
-  .head { padding-top: 14px; row-gap: 12px; align-items: baseline; }
-  .n { grid-column: 1 / -1; }
-  .accent-n { color: var(--accent); }
-  .title { grid-column: 1 / -1; font-size: var(--fs-3); font-weight: 650; letter-spacing: -0.03em; }
-  .rows { margin-top: clamp(24px, 3vw, 44px); border-top: 1px solid var(--ink); }
+  .other { padding-block: clamp(64px, 8vw, 120px); }
+  .title { font-size: clamp(2.2rem, 4.4vw, 4rem); }
+  .rows { margin-top: clamp(24px, 3vw, 40px); display: grid; gap: 8px; }
   .row {
-    position: relative;
-    padding: 16px 0 17px;
-    border-bottom: 1px solid var(--rule);
-    row-gap: 4px;
-    align-items: baseline;
-    isolation: isolate;
+    display: grid;
+    gap: 4px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    background: rgb(14 21 50 / 0.45);
+    transition: transform 0.2s var(--ease-out), border-color 0.2s ease, background-color 0.2s ease;
   }
-  .row::before {
-    content: '';
-    position: absolute;
-    inset: 0 calc(var(--margin) * -0.5);
-    background: var(--ink);
-    transform: scaleY(0);
-    transform-origin: 50% 100%;
-    transition: transform 0.45s var(--ease);
-    z-index: -1;
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover { transform: translateY(-2px); border-color: rgb(92 219 255 / 0.4); background: rgb(22 31 69 / 0.8); }
   }
-  .row:hover::before, .row:focus-visible::before { transform: scaleY(1); }
-  .row:hover, .row:focus-visible { color: var(--paper); }
-  .row:hover .muted, .row:focus-visible .muted { color: rgb(244 240 232 / 0.65); }
-  .row { transition: color 0.3s var(--ease); }
-  .r-name { grid-column: 1 / -2; font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 650; letter-spacing: -0.03em; }
-  .r-go { grid-column: -2 / -1; justify-self: end; transition: transform 0.35s var(--ease); }
-  .row:hover .r-go { transform: translate(3px, -3px); color: var(--accent); }
-  .r-what { grid-column: 1 / -1; font-size: var(--fs-body); }
-  .r-stack { grid-column: 1 / -1; }
+  .row:active { transform: translateY(0) scale(0.995); }
+  .r-name { font-family: var(--display); font-size: clamp(1.4rem, 2vw, 1.8rem); line-height: 1.1; }
+  .r-what { font-size: var(--fs-sm); }
+  .r-stack { font-size: var(--fs-sm); color: var(--text-2); }
   @media (min-width: 1080px) {
-    .n { grid-column: 1 / span 4; }
-    .title { grid-column: 5 / span 8; }
-    .r-name { grid-column: 1 / span 4; }
-    .r-what { grid-column: 5 / span 4; }
-    .r-stack { grid-column: 9 / span 3; }
-    .r-go { grid-column: 12; }
+    .row { grid-template-columns: 4fr 5fr 3fr; align-items: baseline; column-gap: var(--gutter); }
+    .r-stack { text-align: right; }
   }
 </style>

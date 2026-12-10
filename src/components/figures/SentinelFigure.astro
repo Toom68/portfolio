@@ -1,102 +1,33 @@
 ---
-const routes = [
-  { id: 'r1', d: 'M20 70 H300 L420 190 H780', w: 2.5, dur: 16, n: 4 },
-  { id: 'r2', d: 'M20 380 H220 L360 240 V30', w: 2.5, dur: 13, n: 3 },
-  { id: 'r3', d: 'M130 20 V130 L250 250 H560 L650 340 H780', w: 2.5, dur: 18, n: 4 },
-  { id: 'b1', d: 'M20 130 H540 L630 40 H780', w: 1, dur: 20, n: 4 },
-  { id: 'b2', d: 'M480 400 V310 L600 190 V20', w: 1, dur: 14, n: 3 },
-  { id: 'b3', d: 'M780 300 H700 L620 220 H430 L330 320 H20', w: 1, dur: 22, n: 4 },
-  { id: 'b4', d: 'M60 400 V300 L200 160 H460 L540 80 V20', w: 1, dur: 17, n: 3 },
-];
-const river = 'M0 300 C110 300 120 180 230 180 S350 330 450 300 S560 120 660 160 S760 280 800 250';
-const stops = [
-  [300, 70], [420, 190], [360, 240], [250, 250], [360, 70], [130, 130], [560, 250], [600, 190], [480, 310], [540, 80], [200, 160],
-];
-
 const sources = [
-  'Brisbane City Council', 'Queensland Government', 'ABS Census', 'Geoscience Australia', 'seven neighbouring councils', 'Queensland Police', 'ACMA', 'Wikidata', 'OpenStreetMap',
-  'iNaturalist', 'TransLink', 'QLDTraffic', 'ADS-B aircraft', 'weather radar', 'bushfires', 'power outages',
-  'air quality', 'dam levels', 'ED wait times',
+  'Brisbane City Council', 'Queensland Government', 'ABS Census', 'Geoscience Australia', 'seven neighbouring councils',
+  'Queensland Police', 'ACMA', 'Wikidata', 'OpenStreetMap', 'iNaturalist', 'TransLink', 'QLDTraffic', 'ADS-B aircraft',
+  'weather radar', 'bushfires', 'power outages', 'air quality', 'dam levels', 'ED wait times',
 ];
 ---
 
-<figure class="sentinel" data-fig="sentinel">
-  <div class="stats">
-    <div class="stat">
-      <p class="num display">~<span data-count="8000" data-format="comma">8,000</span></p>
-      <p class="cap">map layers from public sources</p>
-    </div>
-    <div class="stat">
-      <p class="num display"><span>1,000</span>–<span>1,400</span></p>
-      <p class="cap">TransLink vehicles tracked live at once</p>
-    </div>
-  </div>
-
-  <div class="map">
-    <svg viewBox="0 0 800 420" role="img" aria-labelledby="sentinel-map-title" data-transit>
-      <title id="sentinel-map-title">Abstract transit diagram with vehicles moving along routes. Not a real map.</title>
-      <path d={river} class="river" />
-      <path d={river} class="river-line" />
-      {routes.map((r) => <path id={r.id} d={r.d} class="route" stroke-width={r.w} />)}
-      {stops.map(([x, y]) => <circle cx={x} cy={y} r="5" class="stop" />)}
-      {routes.map((r) =>
-        Array.from({ length: r.n }).map((_, i) => (
-          <rect x="-4" y="-4" width="8" height="8" class="veh">
-            <animateMotion dur={`${r.dur}s`} begin={`-${((r.dur / r.n) * i).toFixed(2)}s`} repeatCount="indefinite" rotate="auto">
-              <mpath href={`#${r.id}`} />
-            </animateMotion>
-          </rect>
-        ))
-      )}
-    </svg>
-  </div>
-  <figcaption class="figcap label">
-    <span class="muted">Fig. 8</span> Not a real map. In the app every bus, train, ferry and tram moves like this, with its route, delay and next stops.
-  </figcaption>
-
-  <div class="sources">
-    <p class="label muted">Where the data comes from</p>
-    <p class="list">{sources.map((s, i) => <span>{s}{i < sources.length - 1 && <i aria-hidden="true"> / </i>}</span>)}</p>
-  </div>
-</figure>
+<div class="sentinel">
+  <h4 class="h">Where the data comes from</h4>
+  <ul class="list">
+    {sources.map((s) => <li>{s}</li>)}
+  </ul>
+</div>
 
 <style>
-  .stats {
-    display: grid;
-    grid-template-columns: 1fr;
-    border-top: 1px solid var(--ink);
+  .h { font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 2.4vw, 2.2rem); letter-spacing: -0.01em; }
+  .list { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .list li {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: rgb(14 21 50 / 0.6);
+    font-size: var(--fs-sm);
   }
-  .stat { padding: 16px 0 20px; border-bottom: 1px solid var(--rule); }
-  .num {
-    font-size: clamp(2.9rem, 7.4vw, 7.5rem);
-    font-weight: 700;
-    letter-spacing: -0.055em;
-    line-height: 0.86;
-    white-space: nowrap;
+  .list li:nth-child(4n + 1) { border-color: rgb(92 219 255 / 0.35); }
+  .list li:nth-child(4n + 3) { border-color: rgb(255 179 92 / 0.35); }
+  @media (min-width: 1080px) {
+    .sentinel { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .h { grid-column: 1 / span 3; }
+    .list { grid-column: 4 / span 9; margin-top: 0; }
   }
-  .cap { margin-top: 10px; font-size: var(--fs-sm); max-width: 24ch; }
-  @media (min-width: 720px) {
-    .stat { display: grid; grid-template-columns: 1fr 14ch; gap: 20px; align-items: end; }
-    .cap { margin: 0 0 0.4em; }
-  }
-
-  .map { margin-top: clamp(28px, 3vw, 44px); background: var(--paper-2); }
-  .map svg { width: 100%; height: auto; }
-  .river { fill: none; stroke: var(--paper); stroke-width: 30; stroke-linecap: round; }
-  .river-line { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 5; opacity: 0.45; }
-  .route { fill: none; stroke: var(--ink); stroke-linejoin: round; stroke-linecap: square; }
-  .stop { fill: var(--paper-2); stroke: var(--ink); stroke-width: 2; }
-  .veh { fill: var(--accent); }
-  .figcap { margin-top: 10px; max-width: 60ch; text-transform: none; letter-spacing: 0; font-size: 0.8125rem; }
-
-  .sources { margin-top: clamp(32px, 4vw, 56px); border-top: 1px solid var(--ink); padding-top: 12px; }
-  .list {
-    margin-top: 12px;
-    font-size: clamp(1.25rem, 2vw, 1.9rem);
-    font-weight: 560;
-    letter-spacing: -0.025em;
-    line-height: 1.14;
-    text-wrap: pretty;
-  }
-  .list i { font-style: normal; color: var(--accent); font-weight: 400; }
 </style>

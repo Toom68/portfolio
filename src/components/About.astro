@@ -2,64 +2,45 @@
 const tools = ['Orca', 'Devin', 'Claude Code', 'Codex', 'GitHub Actions'];
 ---
 
-<section class="about" id="about" aria-labelledby="about-title" data-section data-rh="How I work" data-rh-n="07">
+<section class="about" id="about" aria-labelledby="about-title">
   <div class="wrap">
-    <hr class="rule" data-reveal-rule />
-    <div class="grid head">
-      <p class="label n tnum" data-reveal><span class="accent-n">07</span> / How I work</p>
-      <h2 class="sr-only" id="about-title">How I work</h2>
-    </div>
-
-    <blockquote class="statement" data-split>
+    <h2 class="sr-only" id="about-title">How I work</h2>
+    <blockquote class="statement display">
       Agents write most of my code. My job is deciding what gets built, and whether it’s good enough to ship.
     </blockquote>
-
-    <div class="grid cols">
-      <div class="body c1" data-reveal>
+    <div class="cols">
+      <div class="body">
         <p>I split a project into tasks, give each one to an agent and run several at once in Orca. Then I read what comes back, send it back when it’s wrong, and make it prove it works with tests and real runs before I merge.</p>
       </div>
-      <div class="body c2" data-reveal>
+      <div class="body">
         <p>That’s why my READMEs say what’s been checked and what hasn’t. If a test run was small or something is still unverified, it says so.</p>
         <p>When the process itself gets in the way, I build a tool for it. The council does reviews. The skills stop a pile of agents from running my PC out of memory.</p>
       </div>
-      <div class="tools c3" data-reveal>
-        <p class="label muted">Day to day</p>
-        <ul>
-          {tools.map((t) => <li>{t}</li>)}
-        </ul>
+      <div class="tools">
+        <h3 class="tools-h">Day to day</h3>
+        <ul>{tools.map((t) => <li>{t}</li>)}</ul>
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  .about { padding-top: clamp(96px, 12vw, 200px); }
-  .head { padding-top: 14px; }
-  .n { grid-column: 1 / -1; }
-  .accent-n { color: var(--accent); }
+  .about { padding-block: clamp(80px, 12vw, 180px); }
   .statement {
-    margin-top: clamp(28px, 4vw, 64px);
-    font-family: var(--serif);
-    font-weight: 360;
-    font-size: clamp(2.1rem, 5.6vw, 6.25rem);
-    font-variation-settings: 'opsz' 72;
-    line-height: 1;
-    letter-spacing: -0.03em;
+    font-size: var(--fs-statement);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    max-width: 20ch;
     text-wrap: balance;
-    max-width: 17ch;
   }
-  .cols { margin-top: clamp(40px, 5vw, 80px); row-gap: 28px; }
-  .c1, .c2, .c3 { grid-column: 1 / -1; }
-  .tools ul { margin-top: 10px; border-top: 1px solid var(--ink); }
-  .tools li { padding: 8px 0; border-bottom: 1px solid var(--rule); font-weight: 560; font-size: 1.0625rem; letter-spacing: -0.01em; }
-  @media (min-width: 720px) {
-    .c1 { grid-column: 1 / span 3; }
-    .c2 { grid-column: 4 / span 3; }
-    .c3 { grid-column: 1 / span 3; }
-  }
+  .cols { margin-top: clamp(40px, 6vw, 88px); display: grid; gap: 32px; }
+  .tools-h { font-size: var(--fs-sm); font-weight: 400; color: var(--text-2); }
+  .tools ul { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .tools li { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: var(--fs-sm); }
   @media (min-width: 1080px) {
-    .c1 { grid-column: 5 / span 3; }
-    .c2 { grid-column: 8 / span 3; }
-    .c3 { grid-column: 1 / span 3; grid-row: 1; }
+    .cols { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .cols > :nth-child(1) { grid-column: 1 / span 4; }
+    .cols > :nth-child(2) { grid-column: 5 / span 4; }
+    .cols > :nth-child(3) { grid-column: 10 / span 3; }
   }
 </style>

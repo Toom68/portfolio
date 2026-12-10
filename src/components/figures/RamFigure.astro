@@ -1,108 +1,86 @@
 ---
-const SCALE = 32;
 const AGENT = 2.8;
-const pct = (gb: number) => `${(gb / SCALE) * 100}%`;
-
 const up = { gb: 16, reserve: 3, agents: [1, 2, 3, 4] };
 const down = { gb: 32, reserve: 4.8, agents: [5, 6, 7] };
 ---
 
-<figure class="ram" data-fig="ram">
-  <div class="rows">
+<div class="ram">
+  <div class="diagram" role="img" aria-label="Two memory bars drawn to scale. This PC has 16 GB: four agent sessions fit before the reserve. The downstairs PC has 32 GB and takes agents five, six and seven.">
     <div class="row">
-      <p class="who label"><span>This PC</span> <span class="muted tnum">16 GB</span></p>
-      <div class="track" style={`width:${pct(up.gb)}`} data-track="up">
+      <p class="who"><span>This PC</span> <span class="muted">16 GB</span></p>
+      <div class="track" style="width:50%">
         {up.agents.map((a, i) => (
-          <span class="agent" style={`left:${(i * AGENT / up.gb) * 100}%;width:${(AGENT / up.gb) * 100}%`} data-agent data-slot={i}>
-            <b class="tnum">{a}</b>
-          </span>
+          <span class="agent" style={`left:${(i * AGENT / up.gb) * 100}%;width:${(AGENT / up.gb) * 100}%`}><b>{a}</b></span>
         ))}
-        <span class="reserve" style={`width:${(up.reserve / up.gb) * 100}%`}><span class="sr-only">reserve</span></span>
+        <span class="reserve" style={`width:${(up.reserve / up.gb) * 100}%`}></span>
       </div>
     </div>
     <div class="row">
-      <p class="who label"><span>Downstairs PC</span> <span class="muted tnum">32 GB</span></p>
-      <div class="track" style={`width:${pct(down.gb)}`} data-track="down">
+      <p class="who"><span>Downstairs PC</span> <span class="muted">32 GB</span></p>
+      <div class="track" style="width:100%">
         {down.agents.map((a, i) => (
-          <span class="agent moved" style={`left:${(i * AGENT / down.gb) * 100}%;width:${(AGENT / down.gb) * 100}%`} data-agent data-moved data-from={up.agents.length} data-slot={i}>
-            <b class="tnum">{a}</b>
-          </span>
+          <span class="agent moved" style={`left:${(i * AGENT / down.gb) * 100}%;width:${(AGENT / down.gb) * 100}%`}><b>{a}</b></span>
         ))}
-        <span class="reserve" style={`width:${(down.reserve / down.gb) * 100}%`}><span class="sr-only">reserve</span></span>
+        <span class="reserve" style={`width:${(down.reserve / down.gb) * 100}%`}></span>
       </div>
     </div>
+    <p class="legend" aria-hidden="true"><span><i class="k-agent"></i>one agent session</span><span><i class="k-reserve"></i>reserve kept free</span></p>
   </div>
-  <p class="legend label" aria-hidden="true">
-    <span><i class="k-agent"></i> one agent session</span>
-    <span><i class="k-reserve"></i> reserve kept free</span>
-  </p>
-  <figcaption class="figcap label">
-    <span class="muted">Fig. 2</span> Drawn to scale, simplified. Each Devin session starts around 2.8 GB. Agent 5 doesn’t fit on this PC, so ram-borrower starts it downstairs.
-  </figcaption>
 
-  <pre class="term" aria-label="Example output of borrow.mjs status"><code><span class="muted">$</span> node borrow.mjs status
+  <pre class="term" aria-label="Output of borrow.mjs status, from the ram-borrower README"><code><span class="muted">$</span> node borrow.mjs status
 this PC       0 more agent(s) (limited by ram)
 downstairs   16 more agent(s) (limited by ram)
 
 next agent goes to: downstairs. prefer=remote</code></pre>
-  <p class="figcap label"><span class="muted">Fig. 3</span> Real output from the ram-borrower README, trimmed.</p>
-</figure>
+</div>
 
 <style>
-  .rows { display: flex; flex-direction: column; gap: 22px; border-top: 1px solid var(--ink); padding-top: 16px; }
-  .who { display: flex; justify-content: space-between; margin-bottom: 8px; max-width: 100%; }
+  .ram { display: grid; gap: 28px; }
+  .diagram {
+    padding: clamp(18px, 2.4vw, 28px);
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgb(14 21 50 / 0.6);
+    display: grid;
+    gap: 22px;
+  }
+  .who { display: flex; justify-content: space-between; font-size: var(--fs-sm); margin-bottom: 8px; max-width: 100%; }
   .row:first-child .who { max-width: 50%; }
-  .track {
-    position: relative;
-    height: clamp(44px, 5vw, 64px);
-    border: 1px solid var(--ink);
-    background: var(--paper);
-  }
-  .agent {
-    position: absolute;
-    top: 4px; bottom: 4px;
-    padding: 0 2px;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-start;
-  }
+  .track { position: relative; height: clamp(44px, 5vw, 60px); border-radius: 10px; border: 1px solid rgb(236 238 248 / 0.28); }
+  .agent { position: absolute; top: 5px; bottom: 5px; padding: 0 2px; display: flex; align-items: flex-end; }
   .agent::before {
     content: '';
     position: absolute;
     inset: 0 2px;
-    background: var(--ink);
+    border-radius: 6px;
+    background: linear-gradient(160deg, var(--cyan), var(--violet));
   }
-  .agent b {
-    position: relative;
-    color: var(--paper);
-    font-family: var(--mono);
-    font-weight: 400;
-    font-size: 0.6875rem;
-    padding: 0 0 3px 5px;
-  }
-  .agent.moved::before { background: var(--accent); }
-  .agent.moved b { color: var(--ink); }
+  .agent.moved::before { background: linear-gradient(160deg, var(--amber), var(--pink)); }
+  .agent b { position: relative; color: var(--space); font-family: var(--code); font-weight: 600; font-size: 0.75rem; padding: 0 0 4px 6px; }
   .reserve {
-    position: absolute;
-    right: 0; top: 0; bottom: 0;
-    background: repeating-linear-gradient(-45deg, transparent 0 4px, rgb(22 21 18 / 0.32) 4px 5px);
-    border-left: 1px solid var(--ink);
+    position: absolute; right: 0; top: 0; bottom: 0;
+    border-left: 1px dashed rgb(236 238 248 / 0.4);
+    border-radius: 0 10px 10px 0;
+    background: rgb(236 238 248 / 0.06);
   }
-  .legend { display: flex; gap: 20px; margin-top: 14px; text-transform: none; letter-spacing: 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: var(--fs-sm); color: var(--text-2); }
   .legend span { display: inline-flex; align-items: center; gap: 8px; }
-  .legend i { width: 14px; height: 10px; display: inline-block; }
-  .k-agent { background: var(--ink); }
-  .k-reserve { border: 1px solid var(--ink); background: repeating-linear-gradient(-45deg, transparent 0 2px, rgb(22 21 18 / 0.4) 2px 3px); }
-  .figcap { margin-top: 10px; max-width: 60ch; text-transform: none; letter-spacing: 0; font-size: 0.8125rem; }
+  .legend i { width: 16px; height: 10px; border-radius: 3px; display: inline-block; }
+  .k-agent { background: linear-gradient(160deg, var(--cyan), var(--violet)); }
+  .k-reserve { background: rgb(236 238 248 / 0.12); border: 1px dashed rgb(236 238 248 / 0.4); }
   .term {
-    margin: clamp(32px, 4vw, 56px) 0 0;
-    padding: 18px 20px;
-    background: var(--ink);
-    color: var(--ink-paper);
-    font-family: var(--mono);
-    font-size: clamp(0.72rem, 0.66rem + 0.25vw, 0.85rem);
-    line-height: 1.6;
+    padding: 20px 22px;
+    border-radius: 16px;
+    background: #050816;
+    border: 1px solid var(--line);
+    font-family: var(--code);
+    font-size: clamp(0.75rem, 0.68rem + 0.25vw, 0.875rem);
+    line-height: 1.7;
     overflow-x: auto;
   }
-  .term .muted { color: rgb(236 230 218 / 0.55); }
+  .term .muted { color: var(--text-2); }
+  @media (min-width: 1080px) {
+    .ram { grid-template-columns: 7fr 5fr; align-items: stretch; }
+    .term { display: flex; align-items: center; }
+  }
 </style>

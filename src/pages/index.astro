@@ -25,18 +25,20 @@ const gh = (repo: string) => `https://github.com/Toom68/${repo}`;
   <main>
     <Hero />
 
-    <section id="work" aria-labelledby="work-title" class="work">
+    <section id="work" aria-labelledby="work-title">
       <h2 id="work-title" class="sr-only">Selected work</h2>
 
       <CaseStudy
         id="council"
-        n="01"
         title="Multiagent Council"
-        kicker="Agent review protocol"
         deck="One AI reviewer misses things. So I made a group of them argue."
+        art="council"
+        src="council"
+        artLabel="Fifteen glowing reviewer nodes in a ring, passing light to each other and to a scribe in the middle. Drawn with characters from the council's TypeScript."
         meta={[
           { k: 'Built with', v: 'TypeScript, Node 22, no runtime dependencies' },
           { k: 'Tests', v: '725 passing locally, CI on Node 22 and 24' },
+          { k: 'First full live run', v: '15 reviewers, 30 claims, 3 qualified challenges, 1 report. A small fixture and one round, so not a load test.' },
           { k: 'Runs on', v: 'Orca, with Devin or Codex reviewer seats' },
         ]}
         links={[{ href: gh('multiagentcouncil-orca'), label: 'Code on GitHub' }]}
@@ -49,10 +51,11 @@ const gh = (repo: string) => `https://github.com/Toom68/${repo}`;
 
       <CaseStudy
         id="skills"
-        n="02"
         title="Orca skills"
-        kicker="Tools for running lots of agents"
         deck="Every Devin session starts at around 2.8 GB. A handful and my PC is full."
+        art="pod"
+        src="skills"
+        artLabel="A pod of small orcas swimming past, made of characters from ram-borrower's source."
         meta={[
           { k: 'Skills', v: '<span class="code">clean</span>, <span class="code">ram-borrower</span>, <span class="code">council</span>' },
           { k: 'Built with', v: 'JavaScript, Node 18+, zero dependencies' },
@@ -66,15 +69,17 @@ const gh = (repo: string) => `https://github.com/Toom68/${repo}`;
         <p>So I wrote skills that let agents sort it out themselves. Each one is a SKILL.md and a script over the normal <code>orca</code> CLI, so any agent Orca can run can use them.</p>
         <p><strong>clean</strong> lists every live session with its real memory use. It warns a session before closing it, reads the reply, and refuses to close itself. Long chats get trimmed: the transcript goes to disk first, then the agent compacts.</p>
         <p><strong>ram-borrower</strong> starts new agents on the second PC downstairs when this one is full. First it takes two screenshots 10 seconds apart and checks for recent input, so it asks before borrowing a PC someone is using. If someone sits down later, the agents freeze and hand the RAM back.</p>
+        <p>Below, drawn to scale and simplified: agent 5 doesn’t fit on this PC, so it starts downstairs. Next to it is real output from the ram-borrower README.</p>
         <RamFigure slot="figure" />
       </CaseStudy>
 
       <CaseStudy
         id="jobhire"
-        n="03"
         title="Auto Job Hire"
-        kicker="MCP server"
         deck="It fills in job applications for me. It can’t send one without me."
+        art="gate"
+        src="jobhire"
+        artLabel="Rows of form fields streaming toward a bright amber gate that holds them back. Drawn with characters from the server's PII guard and approval code."
         meta={[
           { k: 'Built with', v: 'TypeScript, Playwright, MCP' },
           { k: 'Modes', v: 'Sandbox, dry-run (default), live' },
@@ -84,15 +89,17 @@ const gh = (repo: string) => `https://github.com/Toom68/${repo}`;
       >
         <p>An MCP server for entry-level and casual jobs like fast food, retail and warehouse work. The AI picks which jobs fit and writes each answer from my resume. The server opens the application pages, several at once, then types, ticks boxes and uploads files.</p>
         <p>It also checks its own writing for AI tells, like the word “passionate” or em dashes, before it fills a box. Answers that sound like a bot are the biggest risk with a tool like this.</p>
+        <p>Everything before the approval runs on its own. Nothing after it happens without me.</p>
         <GateFigure slot="figure" />
       </CaseStudy>
 
       <CaseStudy
         id="cadence"
-        n="04"
         title="Cadence"
-        kicker="Native desktop app"
         deck="A music sequencer written in Rust, with real releases you can install."
+        art="wave"
+        src="cadence"
+        artLabel="An audio waveform and a piano keyboard made of characters from Cadence's Rust audio renderer, with a playhead running through."
         meta={[
           { k: 'Built with', v: 'Rust, no Electron or web runtime' },
           { k: 'Runs on', v: 'Windows 10+, macOS 11+' },
@@ -110,11 +117,14 @@ const gh = (repo: string) => `https://github.com/Toom68/${repo}`;
 
       <CaseStudy
         id="sentinel"
-        n="05"
         title="Brisbane Sentinel"
-        kicker="Open-data console"
         deck="Nearly every public dataset about Brisbane, on one live map."
+        art="river"
+        src="sentinel"
+        artLabel="A winding river with transit lines crossing it and vehicles moving along them, made of characters from Sentinel's live transit code."
         meta={[
+          { k: 'Map layers', v: 'About 8,000, from public sources' },
+          { k: 'Live vehicles', v: 'Every TransLink bus, train, ferry and tram, usually 1,000 to 1,400 at once' },
           { k: 'Built with', v: 'TypeScript, Fastify, React, MapLibre GL, Tauri' },
           { k: 'Runs as', v: 'Desktop app for macOS, Windows and Linux, or a local server' },
         ]}
@@ -131,10 +141,6 @@ const gh = (repo: string) => `https://github.com/Toom68/${repo}`;
     <OtherWork />
     <Contact />
   </main>
-
-  <div class="grid-overlay" aria-hidden="true" data-grid-overlay>
-    <div class="wrap"><div class="grid">{Array.from({ length: 12 }).map(() => <span />)}</div></div>
-  </div>
 
   <Motion />
 </Base>

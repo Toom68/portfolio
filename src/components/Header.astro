@@ -7,28 +7,18 @@ const links = [
 ];
 ---
 
-<header class="site-header" data-header>
-  <div class="wrap grid bar">
-    <a class="name" href="#top" aria-label="Thomas Maynard, back to top">
-      <span class="name-full">Thomas Maynard</span><span class="name-short" aria-hidden="true">TM</span>
-    </a>
-    <p class="running label" aria-hidden="true">
-      <span class="rh-n tnum" data-rh-n>00</span>
-      <span class="rh-t" data-rh-t>Index</span>
-    </p>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="name" href="#top">Thomas Maynard</a>
     <nav class="nav" aria-label="Sections">
       <ul>
         {links.map((l) => <li><a class="nav-link" href={l.href}>{l.label}</a></li>)}
       </ul>
     </nav>
-    <div class="tools">
-      <p class="clock label tnum" aria-label="Local time in Brisbane"><span class="muted">BNE</span> <time data-clock>--:--</time></p>
-      <button class="motion-toggle label" type="button" data-motion-toggle aria-pressed="true">
-        Motion <span data-motion-state>on</span>
-      </button>
-    </div>
+    <button class="toggle" type="button" data-motion-toggle>
+      <span class="dot" aria-hidden="true"></span><span data-motion-label>Pause the art</span>
+    </button>
   </div>
-  <div class="progress" aria-hidden="true"><span data-progress></span></div>
 </header>
 
 <style>
@@ -37,81 +27,64 @@ const links = [
     inset: 0 0 auto 0;
     z-index: 50;
     height: var(--header-h);
-    color: var(--ink);
-    background: var(--paper);
-    transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
+    background: linear-gradient(to bottom, rgb(7 11 31 / 0.92), rgb(7 11 31 / 0.6) 60%, rgb(7 11 31 / 0));
   }
-  .site-header[data-theme='ink'] { background: var(--ink); color: var(--ink-paper); }
-  .site-header[data-theme='ink'] .muted { color: rgb(236 230 218 / 0.62); }
-  .bar { height: 100%; align-items: center; }
+  .bar { height: 100%; display: flex; align-items: center; gap: 24px; }
   .name {
-    grid-column: span 2;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    font-size: 1rem;
+    font-family: var(--display);
+    font-size: 1.25rem;
+    letter-spacing: -0.01em;
     white-space: nowrap;
+    padding-block: 10px;
   }
-  .name-short { display: none; }
-  .running { display: none; }
-  .nav { display: none; }
-  .tools {
-    grid-column: 3 / -1;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 18px;
+  .nav { display: none; margin-left: auto; }
+  .nav ul { display: flex; gap: clamp(18px, 2vw, 32px); }
+  .nav-link {
+    position: relative;
+    display: inline-block;
+    padding-block: 12px;
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+    transition: color 0.2s ease;
   }
-  .clock { display: none; white-space: nowrap; }
-  .motion-toggle {
-    white-space: nowrap;
-    padding: 6px 0;
-  }
-  .motion-toggle span { display: inline-block; min-width: 3ch; text-align: left; }
-  .progress {
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    height: 1px;
-    background: var(--rule);
-    overflow: visible;
-  }
-  .site-header[data-theme='ink'] .progress { background: rgb(236 230 218 / 0.18); }
-  .progress span {
-    display: block;
-    height: 2px;
-    margin-top: -1px;
-    background: var(--accent);
-    transform-origin: 0 50%;
-    transform: scaleX(var(--p, 0));
-  }
-
-  @media (min-width: 720px) {
-    .name { grid-column: span 2; }
-    .nav { display: block; grid-column: 3 / span 2; }
-    .tools { grid-column: 5 / -1; }
-    .clock { display: block; }
-  }
-  @media (min-width: 1080px) {
-    .name { grid-column: 1 / span 3; }
-    .running { display: flex; gap: 14px; grid-column: 4 / span 3; white-space: nowrap; overflow: hidden; }
-    .rh-n { color: var(--accent); }
-    .nav { grid-column: 7 / span 3; }
-    .tools { grid-column: 10 / -1; }
-  }
-  .nav ul { display: flex; gap: clamp(14px, 1.6vw, 26px); }
-  .nav-link { position: relative; font-size: var(--fs-sm); }
   .nav-link::after {
     content: '';
     position: absolute;
-    left: 0; right: 0; bottom: -3px;
+    left: 0; right: 0; bottom: 8px;
     height: 1px;
     background: currentColor;
     transform: scaleX(0);
     transform-origin: 100% 50%;
-    transition: transform 0.4s var(--ease);
+    transition: transform 0.3s var(--ease-out);
   }
-  .nav-link:hover::after, .nav-link[aria-current='true']::after { transform: scaleX(1); transform-origin: 0 50%; }
-  @media (max-width: 380px) {
-    .name-full { display: none; }
-    .name-short { display: inline; }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover { color: var(--text); }
+    .nav-link:hover::after { transform: scaleX(1); transform-origin: 0 50%; }
+  }
+  .toggle {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+    background: rgb(14 21 50 / 0.55);
+    backdrop-filter: blur(8px);
+    transition: color 0.2s ease, border-color 0.2s ease, transform 0.12s var(--ease-out);
+  }
+  .toggle:active { transform: scale(0.97); }
+  @media (hover: hover) and (pointer: fine) {
+    .toggle:hover { color: var(--text); border-color: rgb(236 238 248 / 0.32); }
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+  .toggle[data-paused] .dot { background: var(--text-2); box-shadow: none; }
+  :global(html.no-gl) .toggle { display: none; }
+  @media (min-width: 820px) {
+    .nav { display: block; }
+    .toggle { margin-left: 8px; }
   }
 </style>
